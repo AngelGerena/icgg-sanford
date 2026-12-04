@@ -73,3 +73,16 @@ export function isLiveNow(now: Date = new Date()): boolean {
     return (day === s.day && minutes >= open) || (day === nextDay && minutes < spill);
   });
 }
+
+/** The next service start, as whole minutes from now (0 while a service window is open). */
+export function minutesToNextService(now: Date = new Date()): { minutes: number; service: Service } {
+  const { day, minutes } = churchNow(now);
+  let best = { minutes: Infinity, service: SERVICES[0] };
+  for (const s of SERVICES) {
+    let diff = ((s.day - day + 7) % 7) * 1440 + s.startMinutes - minutes;
+    if (diff <= -s.durationMinutes) diff += 7 * 1440; // this week's has finished: next week's
+    const m = Math.max(0, diff);
+    if (m < best.minutes) best = { minutes: m, service: s };
+  }
+  return best;
+}

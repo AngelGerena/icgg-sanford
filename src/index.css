@@ -1477,3 +1477,33 @@ section {
   content: ''; position: absolute; inset: 0;
   background: linear-gradient(180deg, rgba(10,21,48,.05), rgba(10,21,48,.12));
 }
+
+/* ---------- Live Kit: /en-vivo player ---------- */
+.icgg-live { background: var(--icgg-ivory); padding: clamp(2rem, 5vw, 4rem) max(1rem, 4vw) clamp(2.5rem, 5vw, 4.5rem); }
+.icgg-live-inner { max-width: 1120px; margin: 0 auto; display: grid; gap: 1.1rem; }
+.icgg-live-head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: .4rem 1.5rem; }
+.icgg-live-head h2 { margin: 0; font-family: 'Cormorant Garamond', Georgia, serif; font-style: italic; font-weight: 600; font-size: clamp(2rem, 4.2vw, 3rem); line-height: 1.05; letter-spacing: -.02em; color: var(--icgg-navy); }
+.icgg-live-status { margin: 0; display: inline-flex; align-items: center; gap: .55rem; font-family: 'Manrope', system-ui, sans-serif; font-weight: 600; font-size: 1rem; color: var(--icgg-navy); font-variant-numeric: tabular-nums; }
+.icgg-live-dot { width: 10px; height: 10px; border-radius: 50%; background: #e0283a; box-shadow: 0 0 0 0 rgba(224, 40, 58, .55); animation: icgg-live-pulse 1.8s ease-out infinite; flex: none; }
+@keyframes icgg-live-pulse { 70% { box-shadow: 0 0 0 10px rgba(224, 40, 58, 0); } 100% { box-shadow: 0 0 0 0 rgba(224, 40, 58, 0); } }
+.icgg-live-stage { position: relative; aspect-ratio: 16 / 9; width: 100%; border-radius: 10px; overflow: hidden; background: var(--icgg-navy-deep); box-shadow: 0 18px 40px -24px rgba(10, 21, 48, .55); }
+.icgg-live-stage iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
+.icgg-live-poster { position: absolute; inset: 0; padding: 0; border: 0; cursor: pointer; background: none; display: block; text-align: left; }
+.icgg-live-poster img { width: 100%; height: 100%; object-fit: cover; display: block; transition: transform .24s cubic-bezier(.22, 1, .36, 1); }
+.icgg-live-poster::after { content: ''; position: absolute; inset: 0; background: linear-gradient(0deg, rgba(10, 21, 48, .85) 0%, rgba(10, 21, 48, .2) 45%, rgba(10, 21, 48, 0) 70%); }
+.icgg-live-poster:hover img { transform: scale(1.015); }
+.icgg-live-poster:focus-visible { outline: 3px solid var(--icgg-gold); outline-offset: -3px; }
+.icgg-live-play { position: absolute; z-index: 1; left: 50%; top: 50%; width: clamp(64px, 9vw, 88px); height: clamp(64px, 9vw, 88px); margin: calc(clamp(64px, 9vw, 88px) / -2) 0 0 calc(clamp(64px, 9vw, 88px) / -2); border-radius: 50%; background: var(--icgg-gold); color: var(--icgg-navy-deep); display: grid; place-items: center; }
+.icgg-live-play svg { width: 40%; height: 40%; margin-left: 6%; fill: currentColor; }
+.icgg-live-caption { position: absolute; z-index: 1; left: clamp(1rem, 3vw, 2rem); right: clamp(1rem, 3vw, 2rem); bottom: clamp(.9rem, 2.5vw, 1.6rem); display: grid; gap: .15rem; color: #fff; }
+.icgg-live-captionk { font-family: 'Manrope', system-ui, sans-serif; font-weight: 600; font-size: .95rem; color: var(--icgg-gold); }
+.icgg-live-captiont { font-family: 'Cormorant Garamond', Georgia, serif; font-style: italic; font-weight: 600; font-size: clamp(1.25rem, 2.6vw, 1.9rem); line-height: 1.1; }
+.icgg-live-empty { position: absolute; inset: 0; display: grid; place-items: center; padding: 1.5rem; text-align: center; color: #fff; font-family: 'Manrope', system-ui, sans-serif; }
+.icgg-live-actions { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .75rem 1.25rem; font-family: 'Manrope', system-ui, sans-serif; }
+.icgg-live-yt { color: var(--icgg-navy); font-weight: 600; font-size: .95rem; text-decoration: underline; text-underline-offset: 3px; }
+.icgg-live-share { display: inline-flex; align-items: center; gap: .5rem; min-height: 44px; padding: 0 1.2rem; border-radius: 999px; border: 1.5px solid var(--icgg-navy); background: transparent; color: var(--icgg-navy); font: 700 .95rem 'Manrope', system-ui, sans-serif; cursor: pointer; transition: background-color .18s cubic-bezier(.22, 1, .36, 1), color .18s cubic-bezier(.22, 1, .36, 1); }
+.icgg-live-share svg { width: 18px; height: 18px; }
+.icgg-live-share:hover { background: var(--icgg-navy); color: #fff; }
+.icgg-live-share:focus-visible, .icgg-live-yt:focus-visible { outline: 2px solid var(--icgg-gold); outline-offset: 3px; }
+.icgg-live-note { margin: 0; font-family: 'Manrope', system-ui, sans-serif; font-size: .875rem; color: #55627d; }
+@media (prefers-reduced-motion: reduce) { .icgg-live-dot { animation: none; } .icgg-live-poster img, .icgg-live-share { transition: none; } }

@@ -2,7 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import { Menu, X, Languages, ChevronDown } from 'lucide-react';
 import { useLanguage } from '../contexts/LanguageContext';
-import { isLiveNow } from '../lib/liveSchedule';
+import { useLive } from '../hooks/useLive';
 
 const LOGO_SRC = '/icgg-logo.png';
 
@@ -11,15 +11,7 @@ const Header = () => {
   const [scrolled, setScrolled] = useState(false);
   const [openGroup, setOpenGroup] = useState<string | null>(null);
   const [drawerGroup, setDrawerGroup] = useState<string | null>(null);
-  const [live, setLive] = useState(() => isLiveNow());
-
-  useEffect(() => {
-    const tick = () => setLive(isLiveNow());
-    const id = setInterval(tick, 60_000);
-    const onFocus = () => tick();
-    window.addEventListener('focus', onFocus);
-    return () => { clearInterval(id); window.removeEventListener('focus', onFocus); };
-  }, []);
+  const { isLive: live } = useLive();
   const { isSpanish, toggleLanguage, t } = useLanguage();
   const location = useLocation();
 

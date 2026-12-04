@@ -12,7 +12,7 @@ export function toEmbedUrl(url: string): Embed {
   const u = url.trim();
 
   const yt = u.match(/(?:youtu\.be\/|youtube\.com\/(?:watch\?v=|live\/|embed\/|shorts\/))([\w-]{11})/);
-  if (yt) return { type: 'youtube', src: `https://www.youtube.com/embed/${yt[1]}?autoplay=1` };
+  if (yt) return { type: 'youtube', src: `https://www.youtube-nocookie.com/embed/${yt[1]}?autoplay=1&playsinline=1&rel=0` };
 
   if (/facebook\.com|fb\.watch/.test(u)) {
     return {
@@ -34,4 +34,10 @@ export function fmtDate(d: string | null, isSpanish: boolean): string {
   } catch {
     return d;
   }
+}
+
+/** YouTube video id from any YouTube URL, or null. */
+export function youTubeId(url: string | null): string | null {
+  const m = (url || '').match(/(?:youtu\.be\/|youtube\.com\/(?:watch\?v=|live\/|embed\/|shorts\/))([\w-]{11})/);
+  return m ? m[1] : null;
 }
