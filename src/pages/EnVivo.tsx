@@ -1,5 +1,6 @@
 import React from 'react';
 import LiveStream from '../components/LiveStream';
+import LivePlayer from '../components/LivePlayer';
 import Services from '../components/Services';
 import PageHeader from '../components/PageHeader';
 import { useLanguage } from '../contexts/LanguageContext';
@@ -14,6 +15,7 @@ const EnVivo = () => {
         title={isSpanish ? 'En Vivo' : 'Live'}
         subtitle={isSpanish ? 'Adora con nosotros, dondequiera que estés' : 'Worship with us, wherever you are'}
       />
+      <LivePlayer />
       <LiveStream />
       <Services />
     </div>

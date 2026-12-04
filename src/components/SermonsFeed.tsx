@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import { Play, Calendar, Clock, BookOpen, X } from 'lucide-react';
 import { supabase } from '../lib/supabase';
 import { useLanguage } from '../contexts/LanguageContext';
-import { toEmbedUrl, fmtDate } from '../lib/video';
+import { toEmbedUrl, fmtDate, youTubeId } from '../lib/video';
 
 interface Sermon {
   id: string;
@@ -78,6 +78,14 @@ const SermonsFeed = () => {
     <div className={`icgg-cover icgg-cover-${size}`}>
       {s.cover_url ? (
         <img src={s.cover_url} alt={title(s)} loading="lazy" />
+      ) : youTubeId(s.video_url) ? (
+        // No cover set: a real frame from inside the message, not the channel's logo thumbnail.
+        <img
+          src={`https://i.ytimg.com/vi/${youTubeId(s.video_url)}/maxres2.jpg`}
+          onError={(e) => { e.currentTarget.src = `https://i.ytimg.com/vi/${youTubeId(s.video_url)}/hqdefault.jpg`; }}
+          alt={title(s)}
+          loading="lazy"
+        />
       ) : (
         <div className="icgg-cover-fallback">
           <BookOpen />

@@ -21,65 +21,11 @@ const LiveStream = () => {
     };
   }, []);
 
-  // Load EmbedVid.io script dynamically
-  useEffect(() => {
-    const embedvidScript = document.createElement('script');
-    embedvidScript.type = 'text/javascript';
-    embedvidScript.id = 'embedvidio-9fe4eff8-41f9-4d54-aa6c-1d1d2f213aec-widget';
-    embedvidScript.src = 'https://www.embedvid.io/embedjs/embedvidio.js';
-    
-    // Check if script already exists
-    if (!document.getElementById('embedvidio-9fe4eff8-41f9-4d54-aa6c-1d1d2f213aec-widget')) {
-      const firstScript = document.getElementsByTagName('script')[0];
-      firstScript.parentNode?.insertBefore(embedvidScript, firstScript);
-    }
-
-    return () => {
-      // Cleanup script if component unmounts
-      const existingEmbedScript = document.getElementById('embedvidio-9fe4eff8-41f9-4d54-aa6c-1d1d2f213aec-widget');
-      if (existingEmbedScript) {
-        existingEmbedScript.parentNode?.removeChild(existingEmbedScript);
-      }
-    };
-  }, []);
-
   return (
     <section id="live" className="py-20 bg-gray-50 scroll-mt-24" style={{backgroundColor: '#f9fafb'}}>
       <div className="container mx-auto px-4">
-        {/* Live Stream Section Header */}
-        <div id="livestream" className="text-center mb-8 scroll-mt-24">
-          <h2 className="text-4xl md:text-5xl font-bold text-gray-900 mb-4">
-            {t('live.title')}
-          </h2>
-          <div className="w-24 h-1 bg-amber-600 mx-auto mb-6"></div>
-          <p className="text-xl text-gray-600 max-w-3xl mx-auto">
-            {t('live.description')}
-          </p>
-        </div>
-
-        {/* Live Stream Embed */}
         <div className="max-w-7xl mx-auto mb-12">
           <div className="bg-white rounded-xl shadow-lg overflow-hidden">
-            <div className="bg-gradient-to-r from-blue-700 to-blue-800 p-6 text-white">
-              <div className="flex items-center justify-center space-x-3">
-                <Radio className="h-6 w-6 text-red-400 animate-pulse" />
-                <h3 className="text-2xl font-bold">{t('live.serviceTitle')}</h3>
-              </div>
-            </div>
-            
-            {/* Full Width EmbedVid.io Live Stream */}
-            <div className="relative bg-gray-900 p-4">
-              <div className="aspect-video overflow-hidden relative bg-gray-900 rounded-lg max-w-6xl mx-auto">
-                <div className="absolute inset-0 flex items-center justify-center">
-                  <div 
-                    id="embedvidio-9fe4eff8-41f9-4d54-aa6c-1d1d2f213aec"
-                    className="w-full h-full"
-                    style={{ minHeight: '300px' }}
-                  ></div>
-                </div>
-              </div>
-            </div>
-            
             {/* Service Information */}
             <div className="bg-white p-8 text-center border-t border-gray-200">
               <div className="max-w-4xl mx-auto">
@@ -179,7 +125,7 @@ const LiveStream = () => {
                   <span>Ver En Vivo en Facebook</span>
                 </a>
                 <a
-                  href="https://www.youtube.com/watch?v=Zb4fbOPN2pQ"
+                  href="https://www.youtube.com/channel/UCwLSF-yHAJOWQQhYSoqUb8A/live"
                   target="_blank"
                   rel="noopener noreferrer"
                   className="inline-flex items-center space-x-2 bg-red-600 hover:bg-red-700 text-white px-8 py-4 rounded-lg font-bold text-lg transition-all duration-300 transform hover:scale-105 shadow-lg"
