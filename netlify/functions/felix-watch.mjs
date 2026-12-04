@@ -33,7 +33,7 @@ export default async () => {
     const r = await fetch(url, {
       method: 'POST',
       headers: { 'content-type': 'application/json', authorization: `Bearer ${secret}` },
-      body: JSON.stringify({ videoId: v.id, title: v.title, startedAt: v.startedAt, endedAt: v.endedAt, seconds: v.seconds }),
+      body: JSON.stringify({ secret, videoId: v.id, title: v.title, startedAt: v.startedAt, endedAt: v.endedAt, seconds: v.seconds }),
       signal: AbortSignal.timeout(20000),
     });
     if (!r.ok) {
