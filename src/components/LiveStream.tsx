@@ -1,11 +1,11 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { Share2, Heart, Play, Youtube } from 'lucide-react';
+import { Share2, Heart, Play, Youtube, ChevronLeft, ChevronRight } from 'lucide-react';
 import { useLanguage } from '../contexts/LanguageContext';
 import { useYouTube, YTMessage, fmtDur, ytThumb } from '../hooks/useYouTube';
 
-/* Galería: large player with a "now and next" side panel, then a sermon grid
-   with the newest one featured. Live state comes from YouTube via /api/mensajes. */
+/* Cine: a wide, edge-to-edge player, an info band (last service, schedule,
+   actions), then past sermons in a sideways rail. Live state comes from YouTube via /api/mensajes. */
 
 /* ICGG streamed services, in Sanford (America/New_York) time.
    day: 0=Sun … 6=Sat ; min: minutes past midnight local. */
@@ -15,7 +15,7 @@ const SCHEDULE = [
 ];
 const SHARE_URL = 'https://icgg.us/en-vivo';
 const CHANNEL_URL = 'https://www.youtube.com/@iglesiacristianagraciayglo1051';
-const GRID_COUNT = 6;
+const RAIL_COUNT = 12;
 
 function nowInSanford() {
   try {
@@ -119,6 +119,9 @@ const LiveStream = () => {
     backup: isSpanish ? '¿No se reproduce? Ábrelo en YouTube' : 'Not playing? Open it on YouTube',
     past: isSpanish ? 'Predicaciones anteriores' : 'Past sermons',
     all: isSpanish ? 'Ver todas las predicaciones' : 'See all sermons',
+    join: isSpanish ? 'Acompáñanos' : 'Join us',
+    prev: isSpanish ? 'Anteriores' : 'Previous',
+    nextBtn: isSpanish ? 'Siguientes' : 'Next',
     by: 'Pastora Irene Familia',
     msg: isSpanish ? 'Mensaje' : 'Message',
     serviceLive: isSpanish ? 'Servicio en vivo' : 'Live service',
@@ -142,8 +145,18 @@ const LiveStream = () => {
   }
 
   const ytLink = playing ? `https://www.youtube.com/watch?v=${playing.id}` : live ? `https://www.youtube.com/watch?v=${live.id}` : CHANNEL_URL;
-  const grid = items.slice(0, GRID_COUNT);
+  const rail = items.slice(0, RAIL_COUNT);
   const offAir = !playing && !live;
+  const railRef = useRef<HTMLDivElement | null>(null);
+
+  function slide(dir: number) {
+    const el = railRef.current;
+    if (!el) return;
+    el.scrollBy({ left: dir * Math.max(el.clientWidth * 0.8, 280), behavior: 'smooth' });
+  }
+
+  const featured = playing || live || last;
+  const featLabel = playing ? T.onScreen : live ? T.streaming : T.lastSvc;
 
   return (
     <section className="gx">
@@ -160,43 +173,48 @@ const LiveStream = () => {
         )}
       </div>
 
-      {/* ============ PLAYER + SIDE PANEL ============ */}
-      <div className="gx-wrap gx-main">
-        <div className="gx-player-col" ref={playerRef}>
-          <div className={`gx-player ${offAir ? 'is-off' : ''}`}>
-            {playing ? (
-              <iframe
-                src={embed(playing.id)}
-                title={playing.title || T.serviceLive}
-                allow="autoplay; encrypted-media; picture-in-picture; fullscreen"
-                allowFullScreen
+      {/* ============ SCREEN ============ */}
+      <div className={`gx-screen ${offAir ? 'is-off' : 'is-on'}`} ref={playerRef}>
+        <div className="gx-player">
+          {playing ? (
+            <iframe
+              src={embed(playing.id)}
+              title={playing.title || T.serviceLive}
+              allow="autoplay; encrypted-media; picture-in-picture; fullscreen"
+              allowFullScreen
+            />
+          ) : live ? (
+            <button type="button" className="gx-cover" onClick={() => setPlaying(live)} aria-label={T.watch}>
+              <img
+                src={`https://i.ytimg.com/vi/${live.id}/maxresdefault_live.jpg`}
+                alt=""
+                onError={(e) => { (e.target as HTMLImageElement).src = `https://i.ytimg.com/vi/${live.id}/hqdefault_live.jpg`; }}
               />
-            ) : live ? (
-              <button type="button" className="gx-cover" onClick={() => setPlaying(live)} aria-label={T.watch}>
-                <img
-                  src={`https://i.ytimg.com/vi/${live.id}/maxresdefault_live.jpg`}
-                  alt=""
-                  onError={(e) => { (e.target as HTMLImageElement).src = `https://i.ytimg.com/vi/${live.id}/hqdefault_live.jpg`; }}
-                />
-                <span className="gx-shade" />
-                <span className="gx-ptop"><span className="gx-pill gx-pill-live"><i aria-hidden="true" />{T.live}</span></span>
-                <span className="gx-play" aria-hidden="true"><Play /></span>
-                <span className="gx-pbot"><b>{live.title || T.serviceLive}</b><span>{live.by || T.by}</span></span>
-              </button>
-            ) : (
-              <div className="gx-off">
-                {last ? <img className="gx-off-bg" src={ytThumb(last.id, true)} alt="" onError={(e) => { (e.target as HTMLImageElement).style.display = 'none'; }} /> : null}
-                <span className="gx-veil" />
-                <div className="gx-cd-wrap">
-                  <p className="gx-cd-k">{startingNow ? T.soon : T.startsIn}</p>
-                  {!startingNow && (
-                    <div className="gx-cd">
+              <span className="gx-shade" />
+              <span className="gx-ptop"><span className="gx-pill gx-pill-live"><i aria-hidden="true" />{T.live}</span></span>
+              <span className="gx-play" aria-hidden="true"><Play /></span>
+              <span className="gx-pbot"><b>{live.title || T.serviceLive}</b><span>{live.by || T.by}</span></span>
+            </button>
+          ) : (
+            <div className="gx-off">
+              {last ? <img className="gx-off-bg" src={ytThumb(last.id, true)} alt="" onError={(e) => { (e.target as HTMLImageElement).style.display = 'none'; }} /> : null}
+              <span className="gx-veil" />
+              <div className="gx-off-in">
+                <div className="gx-off-txt">
+                  <p className="gx-cd-k">{T.nextSvc}</p>
+                  <p className="gx-big">{when}</p>
+                  <p className="gx-cd-when">{(isSpanish ? nx.svc.whatEs : nx.svc.whatEn)} {T.from}</p>
+                </div>
+                <div className="gx-off-cd">
+                  {startingNow ? (
+                    <p className="gx-soon">{T.soon}</p>
+                  ) : (
+                    <div className="gx-cd" aria-label={T.startsIn}>
                       {cells.map(([v, l]) => (
                         <div key={l}><b>{pad(v)}</b><small>{l}</small></div>
                       ))}
                     </div>
                   )}
-                  <p className="gx-cd-when">{when}</p>
                   {last && (
                     <button type="button" className="gx-btn gx-btn-gold" onClick={() => play(last)}>
                       <Play aria-hidden="true" /> {T.meanwhile}
@@ -204,99 +222,92 @@ const LiveStream = () => {
                   )}
                 </div>
               </div>
-            )}
-          </div>
-          {offAir && last && (
-            <div className="gx-under">
-              <div>
-                <span className="gx-ref">{T.lastSvc}</span>
-                <b>{last.title || T.msg}</b>
-                <span>{[fmtDate(last.date, isSpanish), last.by || T.by].filter(Boolean).join(' · ')}</span>
-              </div>
-            </div>
-          )}
-          {playing && (
-            <div className="gx-under">
-              <div>
-                {playing.ref && <span className="gx-ref">{playing.ref}</span>}
-                <b>{playing.title || T.msg}</b>
-                <span>{playing.by || T.by}</span>
-              </div>
-              <a href={`https://www.youtube.com/watch?v=${playing.id}`} target="_blank" rel="noopener noreferrer">{T.backup}</a>
             </div>
           )}
         </div>
+      </div>
 
-        <aside className="gx-side">
-          <div className="gx-now">
-            {live ? (
+      {/* ============ INFO BAND ============ */}
+      <div className="gx-info">
+        <div className="gx-info-in">
+          <div className="gx-cell">
+            <h2>{featLabel}</h2>
+            {featured ? (
               <>
-                <span className="gx-pill gx-pill-live gx-pill-sm"><i aria-hidden="true" />{T.now}</span>
-                <h2>{live.title || T.serviceLive}</h2>
-                <span>{T.streaming}</span>
+                {featured.ref && <span className="gx-ref">{featured.ref}</span>}
+                <b>{featured.title || T.msg}</b>
+                <span>{[featured === live ? '' : fmtDate(featured.date, isSpanish), featured.by || T.by].filter(Boolean).join(' · ')}</span>
+                {playing && (
+                  <a className="gx-backup" href={`https://www.youtube.com/watch?v=${playing.id}`} target="_blank" rel="noopener noreferrer">{T.backup}</a>
+                )}
               </>
             ) : (
-              <>
-                <span className="gx-pill gx-pill-next gx-pill-sm">{T.nextSvc}</span>
-                <h2>{when}</h2>
-                <span>{(isSpanish ? nx.svc.whatEs : nx.svc.whatEn)} {T.from}</span>
-                {!startingNow && <div className="gx-mini">
-                  {cells.slice(-3).map(([v, l]) => (
-                    <div key={l}><b>{pad(v)}</b><small>{l}</small></div>
-                  ))}
-                </div>}
-              </>
+              <span>{T.by}</span>
             )}
           </div>
-
-          <h3>{T.schedule}</h3>
-          <ul className="gx-sched">
-            {SCHEDULE.map((s) => {
-              const on = s === nx.svc;
-              return (
-                <li key={s.day} className={on ? 'on' : ''}>
-                  <span className="gx-tm">{s.t}</span>
-                  <b>{isSpanish ? s.es : s.en}</b>
-                  <span>{isSpanish ? s.whatEs : s.whatEn}</span>
+          <div className="gx-cell">
+            <h2>{T.schedule}</h2>
+            <ul className="gx-sched">
+              {SCHEDULE.map((s) => (
+                <li key={s.day} className={s === nx.svc ? 'on' : ''}>
+                  <span>{isSpanish ? s.es : s.en} <small>{isSpanish ? s.whatEs : s.whatEn}</small></span>
+                  <b>{s.t}</b>
                 </li>
-              );
-            })}
-          </ul>
-
-          <div className="gx-acts">
-            <button type="button" className="gx-btn gx-btn-navy" onClick={doShare}><Share2 aria-hidden="true" /> {shareLabel}</button>
-            <Link className="gx-btn gx-btn-line" to="/conectate#prayer"><Heart aria-hidden="true" /> {T.pray}</Link>
-            <a className="gx-btn gx-btn-line" href={ytLink} target="_blank" rel="noopener noreferrer"><Youtube aria-hidden="true" /> {T.openYt}</a>
+              ))}
+            </ul>
           </div>
-        </aside>
+          <div className="gx-cell">
+            <h2>{T.join}</h2>
+            <div className="gx-acts">
+              <button type="button" className="gx-btn gx-btn-navy" onClick={doShare}><Share2 aria-hidden="true" /> {shareLabel}</button>
+              <Link className="gx-btn gx-btn-line" to="/conectate#prayer"><Heart aria-hidden="true" /> {T.pray}</Link>
+              <a className="gx-btn gx-btn-line" href={ytLink} target="_blank" rel="noopener noreferrer"><Youtube aria-hidden="true" /> YouTube</a>
+            </div>
+          </div>
+        </div>
       </div>
 
       {/* ============ PAST SERMONS ============ */}
-      {grid.length > 0 && (
+      {rail.length > 0 && (
         <div className="gx-archive">
-          <div className="gx-wrap">
+          <div className="gx-wrap gx-ah">
             <h2 className="gx-h2">{T.past}</h2>
-            <div className="gx-grid">
-              {grid.map((m) => {
-                const on = !!playing && playing.id === m.id;
-                return (
-                  <button key={m.id} type="button" className={`gx-card ${on ? 'on' : ''}`} onClick={() => play(m)} aria-current={on ? 'true' : undefined}>
-                    <span className="gx-th">
-                      <img
-                        src={ytThumb(m.id, true)}
-                        alt=""
-                        loading="lazy"
-                        onError={(e) => { (e.target as HTMLImageElement).src = ytThumb(m.id, false); }}
-                      />
-                      {m.dur ? <span className="gx-dur">{fmtDur(m.dur)}</span> : null}
-                      {on ? <span className="gx-on">{T.onScreen}</span> : null}
-                    </span>
-                    <b>{m.title || T.msg}</b>
-                    <span className="gx-meta">{[fmtDate(m.date, isSpanish), m.by || T.by].filter(Boolean).join(' · ')}</span>
-                  </button>
-                );
-              })}
+            <div className="gx-arrows">
+              <button type="button" onClick={() => slide(-1)} aria-label={T.prev}><ChevronLeft aria-hidden="true" /></button>
+              <button type="button" onClick={() => slide(1)} aria-label={T.nextBtn}><ChevronRight aria-hidden="true" /></button>
             </div>
+          </div>
+          <div
+            className="gx-rail"
+            ref={railRef}
+            tabIndex={0}
+            aria-label={T.past}
+            onKeyDown={(e) => {
+              if (e.key === 'ArrowRight') { e.preventDefault(); slide(1); }
+              if (e.key === 'ArrowLeft') { e.preventDefault(); slide(-1); }
+            }}
+          >
+            {rail.map((m) => {
+              const on = !!playing && playing.id === m.id;
+              return (
+                <button key={m.id} type="button" className={`gx-card ${on ? 'on' : ''}`} onClick={() => play(m)} aria-current={on ? 'true' : undefined}>
+                  <span className="gx-th">
+                    <img
+                      src={ytThumb(m.id, true)}
+                      alt=""
+                      loading="lazy"
+                      onError={(e) => { (e.target as HTMLImageElement).src = ytThumb(m.id, false); }}
+                    />
+                    {m.dur ? <span className="gx-dur">{fmtDur(m.dur)}</span> : null}
+                    {on ? <span className="gx-on">{T.onScreen}</span> : null}
+                  </span>
+                  <b>{m.title || T.msg}</b>
+                  <span className="gx-meta">{[fmtDate(m.date, isSpanish), m.by || T.by].filter(Boolean).join(' · ')}</span>
+                </button>
+              );
+            })}
+          </div>
+          <div className="gx-wrap">
             <Link className="gx-btn gx-btn-line gx-all" to="/predicaciones">{T.all}</Link>
           </div>
         </div>
