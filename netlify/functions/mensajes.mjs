@@ -9,7 +9,8 @@ import { parseTitle } from './lib/titles.mjs';
 const CHANNEL = process.env.YT_CHANNEL_ID || 'UCwLSF-yHAJOWQQhYSoqUb8A';
 const KEY = process.env.YT_API_KEY || '';
 const MIN_FULL_SECONDS = 20 * 60; // anything shorter is a clip, not a service
-const MAX_ITEMS = 12;
+const MAX_ITEMS = 60;              // how many services the library shows
+const MAX_SCAN = 200;             // how many recent uploads to scan for services
 
 const iso = (d) => {
   const m = /P(?:(\d+)D)?T?(?:(\d+)H)?(?:(\d+)M)?(?:(\d+)S)?/.exec(d || '') || [];
@@ -30,25 +31,42 @@ async function getJson(url) {
 
 async function fromApi() {
   const uploads = 'UU' + CHANNEL.slice(2);
-  const list = await getJson(`https://www.googleapis.com/youtube/v3/playlistItems?part=contentDetails&maxResults=40&playlistId=${uploads}&key=${KEY}`);
-  const ids = (list.items || []).map((i) => i.contentDetails && i.contentDetails.videoId).filter(Boolean);
+
+  // Page through the uploads playlist to collect recent video IDs (up to MAX_SCAN).
+  const ids = [];
+  let pageToken = '';
+  while (ids.length < MAX_SCAN) {
+    const url = `https://www.googleapis.com/youtube/v3/playlistItems?part=contentDetails&maxResults=50&playlistId=${uploads}&key=${KEY}${pageToken ? `&pageToken=${pageToken}` : ''}`;
+    const list = await getJson(url);
+    for (const i of list.items || []) {
+      const vid = i.contentDetails && i.contentDetails.videoId;
+      if (vid) ids.push(vid);
+    }
+    pageToken = list.nextPageToken || '';
+    if (!pageToken) break;
+  }
   if (!ids.length) return { source: 'api', live: null, items: [] };
-  const vids = await getJson(`https://www.googleapis.com/youtube/v3/videos?part=snippet,contentDetails,liveStreamingDetails,status&id=${ids.join(',')}&key=${KEY}`);
+
+  // The videos endpoint accepts at most 50 IDs per call, so request in chunks.
   let live = null;
   const items = [];
-  for (const v of vids.items || []) {
-    if (v.status && v.status.privacyStatus !== 'public') continue;
-    if (v.status && v.status.embeddable === false) continue;
-    const sn = v.snippet || {};
-    const when = (v.liveStreamingDetails && (v.liveStreamingDetails.actualStartTime || v.liveStreamingDetails.scheduledStartTime)) || sn.publishedAt;
-    if (sn.liveBroadcastContent === 'live') {
-      if (!live) live = shape(v.id, sn.title, when, 0, sn.thumbnails);
-      continue;
+  for (let i = 0; i < ids.length; i += 50) {
+    const chunk = ids.slice(i, i + 50);
+    const vids = await getJson(`https://www.googleapis.com/youtube/v3/videos?part=snippet,contentDetails,liveStreamingDetails,status&id=${chunk.join(',')}&key=${KEY}`);
+    for (const v of vids.items || []) {
+      if (v.status && v.status.privacyStatus !== 'public') continue;
+      if (v.status && v.status.embeddable === false) continue;
+      const sn = v.snippet || {};
+      const when = (v.liveStreamingDetails && (v.liveStreamingDetails.actualStartTime || v.liveStreamingDetails.scheduledStartTime)) || sn.publishedAt;
+      if (sn.liveBroadcastContent === 'live') {
+        if (!live) live = shape(v.id, sn.title, when, 0, sn.thumbnails);
+        continue;
+      }
+      if (sn.liveBroadcastContent === 'upcoming') continue;
+      const dur = iso(v.contentDetails && v.contentDetails.duration);
+      if (dur < MIN_FULL_SECONDS) continue;
+      items.push(shape(v.id, sn.title, when, dur, sn.thumbnails));
     }
-    if (sn.liveBroadcastContent === 'upcoming') continue;
-    const dur = iso(v.contentDetails && v.contentDetails.duration);
-    if (dur < MIN_FULL_SECONDS) continue;
-    items.push(shape(v.id, sn.title, when, dur, sn.thumbnails));
   }
   items.sort((a, b) => new Date(b.date) - new Date(a.date));
   return { source: 'api', live, items: items.slice(0, MAX_ITEMS) };
