@@ -132,15 +132,16 @@ const LiveStream = () => {
               <span className="icgg-live-cta">{T.watch}</span>
             </button>
           ) : (
-            /* OFF-AIR: last service auto-plays muted behind the countdown */
+            /* OFF-AIR: clean countdown over a still backdrop.
+               The last service plays only when the visitor taps "Mientras tanto". */
             <div className="icgg-live-cover icgg-live-off">
               {last ? (
-                <iframe
+                <img
                   className="icgg-live-bg"
-                  src={embed(last.id, true, true)}
-                  title=""
-                  tabIndex={-1}
-                  allow="autoplay; encrypted-media"
+                  src={`https://i.ytimg.com/vi/${last.id}/maxresdefault.jpg`}
+                  alt=""
+                  aria-hidden="true"
+                  onError={(e) => { (e.target as HTMLImageElement).src = `https://i.ytimg.com/vi/${last.id}/hqdefault.jpg`; }}
                 />
               ) : (
                 <div className="icgg-live-bg icgg-live-bg-fallback" />

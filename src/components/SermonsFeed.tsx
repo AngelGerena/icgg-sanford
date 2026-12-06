@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { Play, BookOpen } from 'lucide-react';
+import { Play, BookOpen, ChevronDown, ChevronUp } from 'lucide-react';
 import { useLanguage } from '../contexts/LanguageContext';
 import { useYouTube, YTMessage, fmtDur, ytThumb } from '../hooks/useYouTube';
 
@@ -19,7 +19,10 @@ const SermonsFeed = () => {
   const { live, items, loading } = useYouTube(60000);
   const [index, setIndex] = useState(0);
   const [playing, setPlaying] = useState(false);
+  const [expanded, setExpanded] = useState(false);
   const saveTimer = useRef<number | null>(null);
+
+  const VISIBLE = 10; // sermons shown before the "Ver más" expander
 
   const T = {
     all: isSpanish ? 'Todas las predicaciones' : 'All sermons',
@@ -34,6 +37,8 @@ const SermonsFeed = () => {
       : 'Services from our channel will appear here soon. Check back shortly.',
     backup: isSpanish ? '¿No se reproduce? Ábrelo en YouTube' : 'Not playing? Open it on YouTube',
     by: 'Pastora Irene Familia',
+    more: isSpanish ? 'Ver más' : 'See more',
+    less: isSpanish ? 'Ver menos' : 'See less',
   };
 
   // The live stream, if any, shows first in the list
@@ -128,9 +133,10 @@ const SermonsFeed = () => {
       )}
 
       {/* ===== Queue ===== */}
+      <div className="icgg-q-col">
       <h4 className="icgg-q-head">{T.all}</h4>
       <ul className="icgg-queue">
-        {list.map((m, i) => {
+        {(expanded ? list : list.slice(0, VISIBLE)).map((m, i) => {
           const rowLive = !!live && i === 0;
           const on = i === index;
           const prog = getProg(m.id);
@@ -167,6 +173,21 @@ const SermonsFeed = () => {
           );
         })}
       </ul>
+      {list.length > VISIBLE && (
+        <button
+          type="button"
+          className="icgg-q-more"
+          onClick={() => setExpanded((v) => !v)}
+          aria-expanded={expanded}
+        >
+          {expanded ? (
+            <>{T.less} <ChevronUp /></>
+          ) : (
+            <>{T.more} ({list.length - VISIBLE}) <ChevronDown /></>
+          )}
+        </button>
+      )}
+      </div>
     </div>
   );
 };
