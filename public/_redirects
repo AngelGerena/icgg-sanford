@@ -1,5 +1,11 @@
+# API routes must reach Netlify Functions BEFORE the SPA catch-all.
+# _redirects is evaluated before netlify.toml, so without this line the
+# /* rule below rewrites /api/mensajes to index.html and the feed never loads.
+/api/mensajes   /.netlify/functions/mensajes   200
+
 # Old admin URLs now forward to the real portal
 /admin        https://admin.icgg.us    301!
 /admin.html   https://admin.icgg.us    301!
+
 # SPA fallback for React Router
 /*            /index.html               200
