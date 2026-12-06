@@ -1,6 +1,13 @@
 [build]
   command = "npm install && npm run build"
   publish = "dist"
+  functions = "netlify/functions"
+
+# /api/mensajes -> YouTube-powered live + sermon feed (serverless function)
+[[redirects]]
+  from = "/api/mensajes"
+  to = "/.netlify/functions/mensajes"
+  status = 200
 
 # Injects per-post OG tags on /blog/:slug so WhatsApp and Facebook
 # render a real preview card instead of the generic SPA shell.

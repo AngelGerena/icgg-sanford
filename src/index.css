@@ -1477,3 +1477,127 @@ section {
   content: ''; position: absolute; inset: 0;
   background: linear-gradient(180deg, rgba(10,21,48,.05), rgba(10,21,48,.12));
 }
+
+/* ============================================================
+   YouTube-powered En Vivo + Predicaciones (ICGG palette)
+   Navy #14264B · Navy deep #0A1530 · Gold #C9A961 · Gold deep #A8884B
+   ============================================================ */
+.icgg-live-dot{display:inline-block;width:9px;height:9px;border-radius:50%;background:#ff3b3b;box-shadow:0 0 0 0 rgba(255,59,59,.6);animation:icgg-pulse 1.6s infinite}
+@keyframes icgg-pulse{0%{box-shadow:0 0 0 0 rgba(255,59,59,.55)}70%{box-shadow:0 0 0 9px rgba(255,59,59,0)}100%{box-shadow:0 0 0 0 rgba(255,59,59,0)}}
+.icgg-pill-live{display:inline-flex;align-items:center;gap:7px;background:rgba(214,40,40,.18);border:1px solid rgba(214,40,40,.5);color:#ff6b6b;font-weight:800;font-size:11.5px;letter-spacing:.12em;text-transform:uppercase;padding:5px 11px;border-radius:999px}
+
+/* ===== En Vivo section ===== */
+.icgg-live-section{background:var(--icgg-navy-deep);padding:0}
+.icgg-live-inner{max-width:1120px;margin:0 auto;padding:30px 20px 44px}
+.icgg-live-window{position:relative;width:100%;aspect-ratio:16/9;border-radius:16px;overflow:hidden;background:#000;box-shadow:0 20px 60px rgba(0,0,0,.45)}
+.icgg-live-frame,.icgg-live-cover{position:absolute;inset:0;width:100%;height:100%}
+.icgg-live-frame iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+.icgg-live-cover{border:0;padding:0;cursor:pointer;display:block;background:#000}
+.icgg-live-cover>img{width:100%;height:100%;object-fit:cover;display:block}
+.icgg-live-shade{position:absolute;inset:0;background:linear-gradient(180deg,rgba(10,21,48,.08),rgba(10,21,48,.55))}
+.icgg-live-shade.icgg-heavy{background:linear-gradient(180deg,rgba(10,21,48,.5),rgba(10,21,48,.84))}
+.icgg-live-cover .icgg-pill-live{position:absolute;top:14px;left:14px;z-index:2}
+.icgg-live-bigplay{position:absolute;inset:0;margin:auto;width:70px;height:70px;border-radius:50%;background:rgba(255,255,255,.95);display:flex;align-items:center;justify-content:center;z-index:2;box-shadow:0 10px 34px rgba(0,0,0,.45)}
+.icgg-live-bigplay svg{width:30px;height:30px;color:var(--icgg-navy);margin-left:4px}
+.icgg-live-cta{position:absolute;left:0;right:0;bottom:16px;text-align:center;color:#fff;font-weight:700;font-size:14px;z-index:2;text-shadow:0 2px 12px rgba(0,0,0,.6)}
+/* off-air background video */
+.icgg-live-bg{position:absolute;inset:0;width:100%;height:100%;border:0;pointer-events:none;transform:scale(1.02)}
+.icgg-live-bg-fallback{background:linear-gradient(140deg,var(--icgg-navy),var(--icgg-navy-deep))}
+.icgg-off-in{position:absolute;inset:0;z-index:2;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;color:#fff;padding:18px}
+.icgg-off-kicker{font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:#cdd6ec;margin-bottom:14px}
+.icgg-cd{display:flex;gap:10px;margin-bottom:8px;flex-wrap:wrap;justify-content:center}
+.icgg-cd-cell{background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.2);border-radius:12px;padding:10px 12px;min-width:58px}
+.icgg-cd-cell b{display:block;font-size:26px;font-weight:800;line-height:1}
+.icgg-cd-cell small{font-size:9.5px;letter-spacing:.08em;text-transform:uppercase;opacity:.82}
+.icgg-cd-when{font-size:14px;font-weight:700;margin-top:4px}
+.icgg-cd-soon{display:block;font-size:12px;font-weight:600;color:var(--icgg-gold);margin-top:2px}
+.icgg-off-btn{margin-top:16px;background:rgba(201,169,97,.18);border:1px solid rgba(201,169,97,.55);color:var(--icgg-gold);font-weight:800;font-size:13px;padding:10px 18px;border-radius:999px;display:inline-flex;align-items:center;gap:8px;cursor:pointer}
+.icgg-off-btn svg{width:15px;height:15px}
+.icgg-off-btn:hover{background:rgba(201,169,97,.28)}
+
+/* En Vivo meta + actions */
+.icgg-live-meta{color:#fff;padding:22px 2px 6px;max-width:760px}
+.icgg-live-eyebrow{display:inline-flex;align-items:center;gap:8px;font-size:12px;letter-spacing:.14em;text-transform:uppercase;font-weight:800;color:var(--icgg-gold)}
+.icgg-live-meta h2{font-family:'Cormorant Garamond',Georgia,serif;font-size:2.4rem;line-height:1.06;margin:10px 0 4px;color:#fff}
+.icgg-live-by{color:#c3cbe0;font-size:1rem}
+.icgg-live-actions{display:flex;gap:10px;margin-top:18px}
+.icgg-live-actions button,.icgg-live-pray{font:inherit;font-weight:700;font-size:13.5px;border:1px solid rgba(255,255,255,.2);background:rgba(255,255,255,.07);color:#fff;border-radius:12px;padding:11px 16px;display:inline-flex;align-items:center;gap:8px;cursor:pointer;text-decoration:none}
+.icgg-live-actions svg{width:16px;height:16px;color:var(--icgg-gold)}
+.icgg-live-actions button:hover,.icgg-live-pray:hover{background:rgba(255,255,255,.14)}
+.icgg-live-backup{display:inline-block;margin-top:14px;color:#aeb8d4;font-size:12.5px;text-decoration:underline}
+
+/* En Vivo schedule */
+.icgg-live-sched{margin-top:26px;max-width:760px}
+.icgg-live-sched h3{font-family:'Cormorant Garamond',Georgia,serif;font-size:1.4rem;color:#fff;margin-bottom:12px}
+.icgg-live-sched ul{list-style:none;display:grid;gap:9px;padding:0;margin:0}
+.icgg-live-sched li{display:flex;align-items:center;justify-content:space-between;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.12);border-radius:12px;padding:12px 16px;font-size:15px;font-weight:600;color:#fff}
+.icgg-live-sched li.on{border-color:rgba(201,169,97,.6)}
+.icgg-live-sched li.is-live{border-color:#ff3b3b;background:rgba(214,40,40,.1)}
+.icgg-sm-t{color:#aeb8d4;font-weight:700;font-size:13.5px}
+.icgg-sm-tag{font-size:10.5px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:var(--icgg-gold)}
+.icgg-sm-tag.lv{color:#ff6b6b}
+
+/* Desktop: player + side column */
+@media(min-width:900px){
+  .icgg-live-inner{display:grid;grid-template-columns:1.9fr 1fr;grid-template-areas:"win side" "win sched";gap:28px;align-items:start;padding-top:40px;padding-bottom:52px}
+  .icgg-live-window{grid-area:win}
+  .icgg-live-meta{grid-area:side;padding-top:4px}
+  .icgg-live-sched{grid-area:sched;margin-top:0}
+}
+
+/* ===== Predicaciones / Altar library ===== */
+.icgg-altar{display:grid;gap:16px}
+.icgg-altar-screen{position:relative;width:100%;aspect-ratio:16/9;border-radius:16px;overflow:hidden;background:#000;box-shadow:0 16px 46px rgba(10,21,48,.18)}
+.icgg-altar-frame{position:absolute;inset:0}
+.icgg-altar-frame iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+.icgg-altar-cover{position:absolute;inset:0;border:0;padding:0;cursor:pointer;display:block;width:100%;height:100%;background:#000}
+.icgg-altar-cover img{width:100%;height:100%;object-fit:cover;display:block}
+.icgg-altar-shade{position:absolute;inset:0;background:linear-gradient(180deg,rgba(10,21,48,.04),rgba(10,21,48,.5))}
+.icgg-altar-big{position:absolute;inset:0;margin:auto;width:64px;height:64px;border-radius:50%;background:rgba(255,255,255,.95);display:flex;align-items:center;justify-content:center;box-shadow:0 10px 30px rgba(0,0,0,.4)}
+.icgg-altar-big svg{width:27px;height:27px;color:var(--icgg-navy);margin-left:3px}
+.icgg-altar-resume{position:absolute;left:12px;bottom:12px;background:rgba(10,21,48,.74);color:#fff;font-size:12px;font-weight:700;padding:5px 11px;border-radius:999px}
+.icgg-altar-live{position:absolute;top:12px;left:12px;display:inline-flex;align-items:center;gap:6px;background:rgba(214,40,40,.85);color:#fff;font-size:11.5px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;padding:5px 11px;border-radius:999px}
+.icgg-altar-meta .icgg-m-ref{font-size:12px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--icgg-gold-deep)}
+.icgg-altar-title{font-family:'Cormorant Garamond',Georgia,serif;font-size:2rem;color:var(--icgg-navy);line-height:1.08;margin:3px 0}
+.icgg-altar-by{color:#5b6782;font-size:14px;display:flex;align-items:center;gap:10px}
+.icgg-altar-by .icgg-len{margin-left:auto;background:#f4f6fb;border:1px solid rgba(20,38,75,.1);border-radius:999px;padding:2px 10px;font-size:12px;font-weight:700;color:var(--icgg-navy)}
+.icgg-altar-backup{display:inline-block;margin-top:8px;color:#8792ad;font-size:12.5px;text-decoration:underline}
+.icgg-q-head{font-family:'Cormorant Garamond',Georgia,serif;font-size:1.4rem;color:var(--icgg-navy);margin:8px 0 2px;padding-top:10px;border-top:1px solid rgba(20,38,75,.1)}
+.icgg-queue{list-style:none;display:grid;gap:10px;padding:0;margin:0}
+.icgg-q{width:100%;display:flex;gap:12px;align-items:center;text-align:left;background:#fff;border:1px solid rgba(20,38,75,.1);border-radius:13px;padding:9px;cursor:pointer;font:inherit;transition:.15s}
+.icgg-q:hover{border-color:var(--icgg-gold);transform:translateY(-1px);box-shadow:0 8px 20px rgba(10,21,48,.08)}
+.icgg-q.on{border-color:var(--icgg-gold);background:#fffdf6}
+.icgg-q.is-live{border-color:#ff3b3b;background:#fff6f6}
+.icgg-q-thumb{position:relative;width:118px;aspect-ratio:16/9;border-radius:9px;overflow:hidden;flex-shrink:0;background:var(--icgg-navy-deep)}
+.icgg-q-thumb img{width:100%;height:100%;object-fit:cover}
+.icgg-dur{position:absolute;right:6px;bottom:6px;background:rgba(10,21,48,.82);color:#fff;font-size:10.5px;font-weight:700;padding:2px 7px;border-radius:6px}
+.icgg-dur.resume{background:var(--icgg-gold-deep)}
+.icgg-dur.live{background:#e23b3b;display:inline-flex;align-items:center;gap:4px}
+.icgg-q-text{min-width:0}
+.icgg-q-text .icgg-m-ref{display:block;font-size:10.5px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--icgg-gold-deep)}
+.icgg-q-title{display:block;font-size:14.5px;font-weight:700;color:var(--icgg-navy);line-height:1.2;margin:1px 0}
+.icgg-m-by{display:block;font-size:12.5px;color:#5b6782}
+.icgg-q-now{font-size:10.5px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--icgg-gold-deep)}
+.icgg-sermons-loading{display:flex;justify-content:center;padding:4rem 0}
+.icgg-sermons-spinner{width:42px;height:42px;border-radius:50%;border:3px solid rgba(20,38,75,.15);border-top-color:var(--icgg-gold);animation:icgg-spin .8s linear infinite}
+@keyframes icgg-spin{to{transform:rotate(360deg)}}
+.icgg-sermons-empty{text-align:center;padding:4rem 1.5rem;max-width:520px;margin:0 auto}
+.icgg-sermons-empty svg{width:44px;height:44px;color:var(--icgg-gold);margin-bottom:1rem}
+.icgg-sermons-empty h3{font-family:'Cormorant Garamond',Georgia,serif;font-size:1.9rem;color:var(--icgg-navy);margin-bottom:.6rem}
+.icgg-sermons-empty p{color:#5b6782;font-size:1rem;line-height:1.6}
+
+/* Desktop library: player left, queue right */
+@media(min-width:900px){
+  .icgg-altar{grid-template-columns:1.7fr 1fr;grid-template-areas:"screen queue" "meta queue";gap:26px;align-items:start}
+  .icgg-altar-screen{grid-area:screen}
+  .icgg-altar-meta{grid-area:meta}
+  .icgg-q-head{grid-area:queue;border-top:none;padding-top:0;margin-top:0}
+  /* queue scrolls beside the player on desktop */
+  .icgg-queue{grid-area:queue;max-height:560px;overflow-y:auto;padding-right:4px;margin-top:44px}
+}
+
+/* Predicaciones: "live now" bar */
+.icgg-livebar{display:flex;align-items:center;gap:12px;background:var(--icgg-navy);color:#fff;border-radius:14px;padding:12px 16px;margin-bottom:20px;text-decoration:none;box-shadow:0 12px 34px rgba(10,21,48,.14)}
+.icgg-livebar .icgg-pill-live{background:rgba(214,40,40,.22)}
+.icgg-livebar-txt{display:inline-flex;align-items:center;gap:7px;font-size:14px;font-weight:600;color:#dbe2f3}
+.icgg-livebar-cta{margin-left:auto;background:var(--icgg-gold);color:var(--icgg-navy-deep);font-weight:800;font-size:13px;padding:8px 14px;border-radius:999px;white-space:nowrap}

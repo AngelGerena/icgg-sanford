@@ -11,14 +11,25 @@ const Header = () => {
   const [scrolled, setScrolled] = useState(false);
   const [openGroup, setOpenGroup] = useState<string | null>(null);
   const [drawerGroup, setDrawerGroup] = useState<string | null>(null);
+  // Real live state from YouTube (via /api/mensajes), with the schedule as a fallback
+  // so the dot still lights during service hours if the API is briefly unreachable.
   const [live, setLive] = useState(() => isLiveNow());
 
   useEffect(() => {
-    const tick = () => setLive(isLiveNow());
+    let alive = true;
+    const tick = async () => {
+      let real: boolean | null = null;
+      try {
+        const r = await fetch('/api/mensajes', { headers: { accept: 'application/json' } });
+        if (r.ok) { const d = await r.json(); real = !!(d && d.live); }
+      } catch { real = null; }
+      if (alive) setLive(real !== null ? real : isLiveNow());
+    };
+    tick();
     const id = setInterval(tick, 60_000);
     const onFocus = () => tick();
     window.addEventListener('focus', onFocus);
-    return () => { clearInterval(id); window.removeEventListener('focus', onFocus); };
+    return () => { alive = false; clearInterval(id); window.removeEventListener('focus', onFocus); };
   }, []);
   const { isSpanish, toggleLanguage, t } = useLanguage();
   const location = useLocation();
