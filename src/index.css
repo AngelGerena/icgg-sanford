@@ -1538,12 +1538,47 @@ section {
 .icgg-sm-tag{font-size:10.5px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:var(--icgg-gold)}
 .icgg-sm-tag.lv{color:#ff6b6b}
 
-/* Desktop: player + side column */
+/* Past sermons beside the window */
+.icgg-live-ref{display:block;font-size:12px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--icgg-gold);margin-top:6px}
+.icgg-live-rail{margin-top:26px;min-width:0}
+.icgg-live-rail h3{font-family:'Cormorant Garamond',Georgia,serif;font-size:1.4rem;color:#fff;margin:0 0 12px}
+.icgg-live-rail ul{list-style:none;display:grid;gap:9px;padding:0;margin:0}
+.icgg-rail-item{width:100%;display:flex;gap:12px;align-items:center;text-align:left;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.12);border-radius:12px;padding:8px;cursor:pointer;font:inherit;color:#fff;transition:.15s}
+.icgg-rail-item:hover{border-color:rgba(201,169,97,.7);background:rgba(255,255,255,.09)}
+.icgg-rail-item.on{border-color:var(--icgg-gold);background:rgba(201,169,97,.12)}
+.icgg-rail-thumb{position:relative;width:112px;aspect-ratio:16/9;border-radius:8px;overflow:hidden;flex-shrink:0;background:#000}
+.icgg-rail-thumb img{width:100%;height:100%;object-fit:cover;display:block}
+.icgg-rail-dur{position:absolute;right:5px;bottom:5px;background:rgba(0,0,0,.78);color:#fff;font-size:10.5px;font-weight:700;padding:2px 5px;border-radius:4px}
+.icgg-rail-text{display:flex;flex-direction:column;gap:3px;min-width:0}
+.icgg-rail-title{font-size:14px;font-weight:700;line-height:1.3;color:#fff;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.icgg-rail-by{font-size:12px;color:#b9c3da}
+.icgg-rail-now{font-size:10.5px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:var(--icgg-gold)}
+.icgg-rail-more{margin-top:12px;width:100%;display:flex;align-items:center;justify-content:center;gap:7px;background:transparent;border:1px solid var(--icgg-gold);color:var(--icgg-gold);border-radius:12px;padding:10px 16px;font:inherit;font-weight:700;font-size:14px;cursor:pointer;transition:.15s}
+.icgg-rail-more:hover{background:var(--icgg-gold);color:var(--icgg-navy-deep)}
+.icgg-rail-more svg{width:17px;height:17px}
+.icgg-rail-all{display:block;text-align:center;margin-top:12px;color:#cdd6ec;font-size:13.5px;font-weight:600;text-decoration:underline;text-underline-offset:3px}
+.icgg-rail-all:hover{color:var(--icgg-gold)}
+
+/* Phones: let the off-air countdown window grow to fit, so nothing gets clipped */
+@media(max-width:599px){
+  .icgg-live-window.is-off{aspect-ratio:auto}
+  .icgg-live-window.is-off .icgg-live-cover{position:relative}
+  .icgg-live-window.is-off .icgg-off-in{position:relative;padding:30px 16px 26px}
+  .icgg-off-kicker{font-size:11px;letter-spacing:.06em}
+}
+
+/* Tablet: two columns of sermons under the title */
+@media(min-width:600px) and (max-width:899px){
+  .icgg-live-rail ul{grid-template-columns:1fr 1fr}
+}
+
+/* Laptop/desktop: window left, past sermons right */
 @media(min-width:900px){
-  .icgg-live-inner{display:grid;grid-template-columns:1.9fr 1fr;grid-template-areas:"win side" "win sched";gap:28px;align-items:start;padding-top:40px;padding-bottom:52px}
+  .icgg-live-inner{display:grid;grid-template-columns:minmax(0,1.75fr) minmax(0,1fr);grid-template-areas:"win rail" "meta rail" "sched rail";grid-template-rows:auto auto 1fr;column-gap:28px;row-gap:0;align-items:start;padding-top:40px;padding-bottom:52px}
   .icgg-live-window{grid-area:win}
-  .icgg-live-meta{grid-area:side;padding-top:4px}
-  .icgg-live-sched{grid-area:sched;margin-top:0}
+  .icgg-live-meta{grid-area:meta}
+  .icgg-live-sched{grid-area:sched}
+  .icgg-live-rail{grid-area:rail;margin-top:0}
 }
 
 /* ===== Predicaciones / Altar library ===== */
@@ -1592,7 +1627,7 @@ section {
 
 /* Desktop library: player left, queue right */
 @media(min-width:900px){
-  .icgg-altar{grid-template-columns:1.7fr 1fr;grid-template-areas:"screen queue" "meta queue";gap:26px;align-items:start}
+  .icgg-altar{grid-template-columns:minmax(0,1.7fr) minmax(0,1fr);grid-template-areas:"screen queue" "meta queue";grid-template-rows:auto 1fr;gap:26px;align-items:start}
   .icgg-altar-screen{grid-area:screen}
   .icgg-altar-meta{grid-area:meta}
   /* head, queue and expander share the right column and flow top to bottom */

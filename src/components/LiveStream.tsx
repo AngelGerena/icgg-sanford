@@ -1,7 +1,10 @@
-import { useEffect, useMemo, useState } from 'react';
-import { Share2, Heart, Play } from 'lucide-react';
+import { useEffect, useMemo, useRef, useState } from 'react';
+import { Link } from 'react-router-dom';
+import { Share2, Heart, Play, ChevronDown, ChevronUp } from 'lucide-react';
 import { useLanguage } from '../contexts/LanguageContext';
-import { useYouTube, YTMessage } from '../hooks/useYouTube';
+import { useYouTube, YTMessage, fmtDur, ytThumb } from '../hooks/useYouTube';
+
+const RAIL_VISIBLE = 6; // past sermons shown beside the window before "Ver más"
 
 /* ICGG service schedule, in Sanford (America/New_York) time.
    day: 0=Sun … 6=Sat ; min: minutes past midnight local. */
@@ -42,6 +45,16 @@ const LiveStream = () => {
   const { live, items } = useYouTube(60000);
   const [playing, setPlaying] = useState<YTMessage | null>(null);
   const [tick, setTick] = useState(0);
+  const [railOpen, setRailOpen] = useState(false);
+  const windowRef = useRef<HTMLDivElement | null>(null);
+
+  // Play a past sermon in the main window; on small screens bring the window into view
+  function playSermon(m: YTMessage) {
+    setPlaying(m);
+    const el = windowRef.current;
+    if (el && el.getBoundingClientRect().top < 0) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    else if (el && window.innerWidth < 900) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }
 
   // 1-second tick for the countdown
   useEffect(() => {
@@ -77,6 +90,11 @@ const LiveStream = () => {
     by: 'Pastora Irene Familia',
     subtitle: isSpanish ? 'Cada domingo y jueves, desde Sanford, FL.' : 'Every Sunday and Thursday, from Sanford, FL.',
     backup: isSpanish ? '¿No se reproduce? Ábrelo en YouTube' : "Not playing? Open it on YouTube",
+    past: isSpanish ? 'Predicaciones anteriores' : 'Past sermons',
+    nowPlaying: isSpanish ? 'En pantalla' : 'Now playing',
+    more: isSpanish ? 'Ver más' : 'See more',
+    less: isSpanish ? 'Ver menos' : 'See less',
+    all: isSpanish ? 'Ver todas las predicaciones' : 'See all sermons',
   };
 
   const [shareLabel, setShareLabel] = useState(T.share);
@@ -108,7 +126,7 @@ const LiveStream = () => {
     <section className="icgg-live-section">
       <div className="icgg-live-inner">
         {/* ============ THE SMART WINDOW ============ */}
-        <div className="icgg-live-window">
+        <div className={`icgg-live-window ${!playing && !live ? 'is-off' : ''}`} ref={windowRef}>
           {playing ? (
             <div className="icgg-live-frame">
               <iframe
@@ -166,6 +184,12 @@ const LiveStream = () => {
               <h2>{live.title || (isSpanish ? 'Servicio en vivo' : 'Live service')}</h2>
               <p className="icgg-live-by">{live.by || T.by}</p>
             </>
+          ) : playing ? (
+            <>
+              {playing.ref && <span className="icgg-live-ref">{playing.ref}</span>}
+              <h2>{playing.title || (isSpanish ? 'Mensaje' : 'Message')}</h2>
+              <p className="icgg-live-by">{playing.by || T.by}</p>
+            </>
           ) : (
             <>
               <h2>{T.live}</h2>
@@ -182,6 +206,48 @@ const LiveStream = () => {
             </a>
           )}
         </div>
+
+        {/* ============ PAST SERMONS (right side on laptop, under the title on phones) ============ */}
+        {items.length > 0 && (
+          <aside className="icgg-live-rail" aria-label={T.past}>
+            <h3>{T.past}</h3>
+            <ul>
+              {(railOpen ? items : items.slice(0, RAIL_VISIBLE)).map((m) => {
+                const on = !!playing && playing.id === m.id;
+                return (
+                  <li key={m.id}>
+                    <button
+                      type="button"
+                      className={`icgg-rail-item ${on ? 'on' : ''}`}
+                      onClick={() => playSermon(m)}
+                      aria-current={on ? 'true' : undefined}
+                    >
+                      <span className="icgg-rail-thumb">
+                        <img
+                          src={ytThumb(m.id, false)}
+                          alt=""
+                          loading="lazy"
+                          onError={(e) => { (e.target as HTMLImageElement).src = `https://i.ytimg.com/vi/${m.id}/default.jpg`; }}
+                        />
+                        {m.dur ? <span className="icgg-rail-dur">{fmtDur(m.dur)}</span> : null}
+                      </span>
+                      <span className="icgg-rail-text">
+                        <span className="icgg-rail-title">{m.title || (isSpanish ? 'Mensaje' : 'Message')}</span>
+                        {on ? <span className="icgg-rail-now">{T.nowPlaying}</span> : m.by ? <span className="icgg-rail-by">{m.by}</span> : null}
+                      </span>
+                    </button>
+                  </li>
+                );
+              })}
+            </ul>
+            {items.length > RAIL_VISIBLE && (
+              <button type="button" className="icgg-rail-more" onClick={() => setRailOpen((v) => !v)} aria-expanded={railOpen}>
+                {railOpen ? <>{T.less} <ChevronUp /></> : <>{T.more} ({items.length - RAIL_VISIBLE}) <ChevronDown /></>}
+              </button>
+            )}
+            <Link className="icgg-rail-all" to="/predicaciones">{T.all}</Link>
+          </aside>
+        )}
 
         {/* ============ SCHEDULE ============ */}
         <div className="icgg-live-sched">
