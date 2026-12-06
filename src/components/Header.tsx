@@ -60,11 +60,6 @@ const Header = () => {
     { to: '/conectate#prayer', label: isSpanish ? 'Oración' : 'Prayer' }
   ];
 
-  const contraCorriente = [
-    { to: '/contra-corriente', label: isSpanish ? 'Episodios' : 'Episodes' },
-    { to: '/blog', label: isSpanish ? 'Artículos' : 'Articles' }
-  ];
-
   const conectate = [
     { to: '/conectate#newcomers', label: isSpanish ? 'Soy Nuevo' : 'Im New' },
     { to: '/eventos', label: t('nav.events') },
@@ -114,23 +109,10 @@ const Header = () => {
             {live && <span className="sr-only">{isSpanish ? ' — transmitiendo ahora' : ' — streaming now'}</span>}
           </Link>
           <Link to="/predicaciones" className="icgg-nav-link" onClick={closeAll}>{isSpanish ? 'Predicaciones' : 'Sermons'}</Link>
-          <div
-            className="icgg-nav-group"
-            onMouseEnter={() => setOpenGroup('contracorriente')}
-            onMouseLeave={() => setOpenGroup(null)}
-          >
-            <button className="icgg-nav-link icgg-nav-trigger" type="button">
-              {isSpanish ? 'Contra Corriente' : 'Against the Current'}
-              <ChevronDown className="icgg-nav-caret" />
-            </button>
-            <div className={`icgg-nav-dropdown ${openGroup === 'contracorriente' ? 'is-open' : ''}`}>
-              {contraCorriente.map((item, i) => (
-                <Link key={i} to={item.to} className="icgg-nav-dropitem" onClick={closeAll}>
-                  {item.label}
-                </Link>
-              ))}
-            </div>
-          </div>
+          {/* Artículos is hidden for now, so Contra Corriente goes straight to the episodes */}
+          <Link to="/contra-corriente" className="icgg-nav-link" onClick={closeAll}>
+            {isSpanish ? 'Contra Corriente' : 'Against the Current'}
+          </Link>
 
           <div
             className="icgg-nav-group"
@@ -213,24 +195,9 @@ const Header = () => {
           )}
         </Link>
         <Link to="/predicaciones" className="icgg-nav-drawerlink" onClick={closeAll}>{isSpanish ? 'Predicaciones' : 'Sermons'}</Link>
-        <button
-          type="button"
-          className={`icgg-nav-drawerlink icgg-nav-drawertoggle ${drawerGroup === 'contracorriente' ? 'is-open' : ''}`}
-          aria-expanded={drawerGroup === 'contracorriente'}
-          onClick={() => setDrawerGroup(g => (g === 'contracorriente' ? null : 'contracorriente'))}
-        >
+        <Link to="/contra-corriente" className="icgg-nav-drawerlink" onClick={closeAll}>
           {isSpanish ? 'Contra Corriente' : 'Against the Current'}
-          <ChevronDown className="icgg-nav-drawerchev" />
-        </button>
-        {drawerGroup === 'contracorriente' && (
-          <div className="icgg-nav-drawersub">
-            {contraCorriente.map((item, i) => (
-              <Link key={i} to={item.to} className="icgg-nav-drawersublink" onClick={closeAll}>
-                {item.label}
-              </Link>
-            ))}
-          </div>
-        )}
+        </Link>
 
         {/* Conéctate mirrors the desktop dropdown: tapping it expands the same
             four destinations rather than jumping straight to the page. */}
