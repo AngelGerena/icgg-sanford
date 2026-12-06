@@ -1,275 +1,215 @@
-import React, { useEffect } from 'react';
-import { Radio, Calendar, Clock, Users, ArrowRight, ThumbsUp } from 'lucide-react';
+import { useEffect, useMemo, useState } from 'react';
+import { Share2, Heart, Play } from 'lucide-react';
 import { useLanguage } from '../contexts/LanguageContext';
+import { useYouTube, YTMessage } from '../hooks/useYouTube';
+
+/* ICGG service schedule, in Sanford (America/New_York) time.
+   day: 0=Sun … 6=Sat ; min: minutes past midnight local. */
+const SCHEDULE = [
+  { day: 0, min: 10 * 60, es: 'Domingo', en: 'Sunday', t: '10:00 AM' },   // Sun 10:00 AM
+  { day: 4, min: 19 * 60 + 30, es: 'Jueves', en: 'Thursday', t: '7:30 PM' }, // Thu 7:30 PM
+];
+const SHARE_URL = 'https://icgg.us/en-vivo';
+
+function nowInSanford() {
+  try {
+    const p = new Intl.DateTimeFormat('en-US', {
+      timeZone: 'America/New_York', weekday: 'short', hour: 'numeric', minute: 'numeric', second: 'numeric', hourCycle: 'h23',
+    }).formatToParts(new Date());
+    const m: Record<string, string> = {};
+    p.forEach((x) => { m[x.type] = x.value; });
+    const dayMap: Record<string, number> = { Sun: 0, Mon: 1, Tue: 2, Wed: 3, Thu: 4, Fri: 5, Sat: 6 };
+    return { day: dayMap[m.weekday], sec: (+m.hour % 24) * 3600 + +m.minute * 60 + +m.second };
+  } catch {
+    const d = new Date();
+    return { day: d.getDay(), sec: d.getHours() * 3600 + d.getMinutes() * 60 + d.getSeconds() };
+  }
+}
+
+function nextService() {
+  const n = nowInSanford();
+  let best = SCHEDULE[0], bestS = 1e12;
+  for (const s of SCHEDULE) {
+    let secs = ((s.day - n.day + 7) % 7) * 86400 + s.min * 60 - n.sec;
+    if (secs <= -5400) secs += 7 * 86400; // a service stays "current" for 90 min
+    if (secs < bestS) { bestS = secs; best = s; }
+  }
+  return { svc: best, secs: bestS };
+}
 
 const LiveStream = () => {
-  const { t } = useLanguage();
+  const { isSpanish } = useLanguage();
+  const { live, items } = useYouTube(60000);
+  const [playing, setPlaying] = useState<YTMessage | null>(null);
+  const [tick, setTick] = useState(0);
 
-  // Load Elfsight script dynamically
+  // 1-second tick for the countdown
   useEffect(() => {
-    const script = document.createElement('script');
-    script.src = 'https://elfsightcdn.com/platform.js';
-    script.async = true;
-    document.head.appendChild(script);
-
-    return () => {
-      // Cleanup script if component unmounts
-      const existingScript = document.querySelector('script[src="https://elfsightcdn.com/platform.js"]');
-      if (existingScript) {
-        document.head.removeChild(existingScript);
-      }
-    };
+    const id = window.setInterval(() => setTick((t) => t + 1), 1000);
+    return () => window.clearInterval(id);
   }, []);
 
-  // Load EmbedVid.io script dynamically
+  // When a live stream ends, stop forcing the live player
   useEffect(() => {
-    const embedvidScript = document.createElement('script');
-    embedvidScript.type = 'text/javascript';
-    embedvidScript.id = 'embedvidio-9fe4eff8-41f9-4d54-aa6c-1d1d2f213aec-widget';
-    embedvidScript.src = 'https://www.embedvid.io/embedjs/embedvidio.js';
-    
-    // Check if script already exists
-    if (!document.getElementById('embedvidio-9fe4eff8-41f9-4d54-aa6c-1d1d2f213aec-widget')) {
-      const firstScript = document.getElementsByTagName('script')[0];
-      firstScript.parentNode?.insertBefore(embedvidScript, firstScript);
+    if (!live && playing && playing.id === lastLiveId.current) setPlaying(null);
+  }, [live]); // eslint-disable-line react-hooks/exhaustive-deps
+  const lastLiveId = useMemo(() => ({ current: '' }), []);
+  useEffect(() => { if (live) lastLiveId.current = live.id; }, [live, lastLiveId]);
+
+  const L = isSpanish ? 'es' : 'en';
+  const last = items[0] || null;
+  const nx = nextService();
+
+  const T = {
+    liveNow: isSpanish ? 'En Vivo Ahora' : 'Live Now',
+    live: isSpanish ? 'En Vivo' : 'Live',
+    watch: isSpanish ? 'Ver en vivo aquí' : 'Watch live here',
+    startsIn: isSpanish ? 'El próximo servicio en vivo comienza en' : 'The next live service starts in',
+    meanwhile: isSpanish ? 'Mientras tanto, ver el último servicio' : 'Meanwhile, watch the last service',
+    share: isSpanish ? 'Compartir' : 'Share',
+    copied: isSpanish ? 'Enlace copiado' : 'Link copied',
+    pray: isSpanish ? 'Pedir oración' : 'Ask for prayer',
+    schedule: isSpanish ? 'Horario de servicios' : 'Service schedule',
+    tagLive: isSpanish ? 'En vivo' : 'Live',
+    tagNext: isSpanish ? 'Próximo' : 'Next',
+    soon: isSpanish ? 'Comenzamos en unos minutos' : 'Starting in a few minutes',
+    d: isSpanish ? 'días' : 'days', h: isSpanish ? 'horas' : 'hours', m: 'min', s: isSpanish ? 'seg' : 'sec',
+    by: 'Pastora Irene Familia',
+    subtitle: isSpanish ? 'Cada domingo y jueves, desde Sanford, FL.' : 'Every Sunday and Thursday, from Sanford, FL.',
+    backup: isSpanish ? '¿No se reproduce? Ábrelo en YouTube' : "Not playing? Open it on YouTube",
+  };
+
+  const [shareLabel, setShareLabel] = useState(T.share);
+  function doShare() {
+    const text = (live ? T.liveNow : T.live) + ' | Iglesia Cristiana Gracia y Gloria';
+    if (navigator.share) { navigator.share({ title: text, text, url: SHARE_URL }).catch(() => {}); return; }
+    if (navigator.clipboard) {
+      navigator.clipboard.writeText(SHARE_URL).then(() => {
+        setShareLabel(T.copied);
+        window.setTimeout(() => setShareLabel(T.share), 2200);
+      });
     }
+  }
 
-    return () => {
-      // Cleanup script if component unmounts
-      const existingEmbedScript = document.getElementById('embedvidio-9fe4eff8-41f9-4d54-aa6c-1d1d2f213aec-widget');
-      if (existingEmbedScript) {
-        existingEmbedScript.parentNode?.removeChild(existingEmbedScript);
-      }
-    };
-  }, []);
+  function embed(id: string, autoplay: boolean, mute: boolean) {
+    const params = `autoplay=${autoplay ? 1 : 0}&mute=${mute ? 1 : 0}&rel=0&playsinline=1&modestbranding=1`;
+    return `https://www.youtube-nocookie.com/embed/${encodeURIComponent(id)}?${params}`;
+  }
+
+  // Countdown cells
+  const secs = Math.max(0, nx.secs - 0); // tick keeps this re-rendering
+  void tick;
+  const dd = Math.floor(secs / 86400), hh = Math.floor((secs % 86400) / 3600), mm = Math.floor((secs % 3600) / 60), ss = secs % 60;
+  const cell = (v: number, l: string) => (
+    <div className="icgg-cd-cell" key={l}><b>{String(v).padStart(2, '0')}</b><small>{l}</small></div>
+  );
 
   return (
-    <section id="live" className="py-20 bg-gray-50 scroll-mt-24" style={{backgroundColor: '#f9fafb'}}>
-      <div className="container mx-auto px-4">
-        {/* Live Stream Section Header */}
-        <div id="livestream" className="text-center mb-8 scroll-mt-24">
-          <h2 className="text-4xl md:text-5xl font-bold text-gray-900 mb-4">
-            {t('live.title')}
-          </h2>
-          <div className="w-24 h-1 bg-amber-600 mx-auto mb-6"></div>
-          <p className="text-xl text-gray-600 max-w-3xl mx-auto">
-            {t('live.description')}
-          </p>
+    <section className="icgg-live-section">
+      <div className="icgg-live-inner">
+        {/* ============ THE SMART WINDOW ============ */}
+        <div className="icgg-live-window">
+          {playing ? (
+            <div className="icgg-live-frame">
+              <iframe
+                src={embed(playing.id, true, false)}
+                title={T.liveNow}
+                allow="autoplay; encrypted-media; picture-in-picture; fullscreen"
+                allowFullScreen
+              />
+            </div>
+          ) : live ? (
+            /* LIVE: click to play the stream */
+            <button className="icgg-live-cover" onClick={() => setPlaying(live)} aria-label={T.watch}>
+              <img
+                src={`https://i.ytimg.com/vi/${live.id}/maxresdefault.jpg`}
+                alt=""
+                onError={(e) => { (e.target as HTMLImageElement).src = `https://i.ytimg.com/vi/${live.id}/hqdefault_live.jpg`; }}
+              />
+              <span className="icgg-live-shade" />
+              <span className="icgg-pill-live"><span className="icgg-live-dot" />{T.live}</span>
+              <span className="icgg-live-bigplay"><Play /></span>
+              <span className="icgg-live-cta">{T.watch}</span>
+            </button>
+          ) : (
+            /* OFF-AIR: last service auto-plays muted behind the countdown */
+            <div className="icgg-live-cover icgg-live-off">
+              {last ? (
+                <iframe
+                  className="icgg-live-bg"
+                  src={embed(last.id, true, true)}
+                  title=""
+                  tabIndex={-1}
+                  allow="autoplay; encrypted-media"
+                />
+              ) : (
+                <div className="icgg-live-bg icgg-live-bg-fallback" />
+              )}
+              <span className="icgg-live-shade icgg-heavy" />
+              <div className="icgg-off-in">
+                <p className="icgg-off-kicker">{T.startsIn}</p>
+                <div className="icgg-cd">
+                  {dd > 0 && cell(dd, T.d)}
+                  {cell(hh, T.h)}
+                  {cell(mm, T.m)}
+                  {cell(ss, T.s)}
+                </div>
+                <p className="icgg-cd-when">
+                  {(isSpanish ? nx.svc.es : nx.svc.en)} {nx.svc.t}
+                  {secs <= 0 && <span className="icgg-cd-soon">{T.soon}</span>}
+                </p>
+                {last && (
+                  <button className="icgg-off-btn" onClick={() => setPlaying(last)}>
+                    <Play /> {T.meanwhile}
+                  </button>
+                )}
+              </div>
+            </div>
+          )}
         </div>
 
-        {/* Live Stream Embed */}
-        <div className="max-w-7xl mx-auto mb-12">
-          <div className="bg-white rounded-xl shadow-lg overflow-hidden">
-            <div className="bg-gradient-to-r from-blue-700 to-blue-800 p-6 text-white">
-              <div className="flex items-center justify-center space-x-3">
-                <Radio className="h-6 w-6 text-red-400 animate-pulse" />
-                <h3 className="text-2xl font-bold">{t('live.serviceTitle')}</h3>
-              </div>
-            </div>
-            
-            {/* Full Width EmbedVid.io Live Stream */}
-            <div className="relative bg-gray-900 p-4">
-              <div className="aspect-video overflow-hidden relative bg-gray-900 rounded-lg max-w-6xl mx-auto">
-                <div className="absolute inset-0 flex items-center justify-center">
-                  <div 
-                    id="embedvidio-9fe4eff8-41f9-4d54-aa6c-1d1d2f213aec"
-                    className="w-full h-full"
-                    style={{ minHeight: '300px' }}
-                  ></div>
-                </div>
-              </div>
-            </div>
-            
-            {/* Service Information */}
-            <div className="bg-white p-8 text-center border-t border-gray-200">
-              <div className="max-w-4xl mx-auto">
-                <div className="text-center">
-                  <div className="bg-blue-700 w-16 h-16 rounded-full flex items-center justify-center mx-auto mb-4">
-                    <Users className="h-8 w-8 text-white" />
-                  </div>
-                  <h4 className="text-2xl font-bold text-gray-900 mb-4">Únete a Nosotros</h4>
-                  <p className="text-gray-700 mb-6 leading-relaxed">
-                    Experimenta la adoración y la enseñanza bíblica en vivo desde la comodidad de tu hogar o únete a nosotros en persona.
-                  </p>
-                  <div className="grid md:grid-cols-2 gap-6 max-w-2xl mx-auto">
-                    <div className="bg-blue-50 p-4 rounded-lg border border-blue-200">
-                      <div className="flex items-center justify-center space-x-2 mb-2">
-                        <Calendar className="h-5 w-5 text-blue-700" />
-                        <span className="font-semibold text-blue-900">Domingos</span>
-                      </div>
-                      <p className="text-blue-800 text-lg font-bold">10:00 AM</p>
-                      <p className="text-blue-700 text-sm">Servicio Principal</p>
-                    </div>
-                    <div className="bg-amber-50 p-4 rounded-lg border border-amber-200">
-                      <div className="flex items-center justify-center space-x-2 mb-2">
-                        <Calendar className="h-5 w-5 text-amber-700" />
-                        <span className="font-semibold text-amber-900">Jueves</span>
-                      </div>
-                      <p className="text-amber-800 text-lg font-bold">7:30 PM</p>
-                      <p className="text-amber-700 text-sm">Estudio Bíblico</p>
-                    </div>
-                  </div>
-                </div>
-              </div>
-            </div>
-            
-            {/* Event Calendar Section */}
-            <div id="calendar" className="mt-6 bg-gray-50 p-6 rounded-lg">
-              <div className="text-center mb-6">
-                <h2 className="text-4xl md:text-5xl font-bold text-gray-900 mb-4">
-                  {t('events.calendarTitle')}
-                </h2>
-                <div className="w-24 h-1 bg-amber-600 mx-auto mb-6"></div>
-                <p className="text-xl text-gray-600">{t('events.calendarDescription')}</p>
-              </div>
-              <div className="w-full">
-                <div 
-                  className="elfsight-app-2dde9675-3e45-4096-8bee-71440c06bbf4" 
-                  data-elfsight-app-lazy
-                  style={{ minHeight: '400px', width: '100%' }}
-                ></div>
-                <noscript>
-                  <div className="flex items-center justify-center h-96 bg-gray-100 rounded-lg">
-                    <div className="text-center text-gray-600">
-                      <Calendar className="h-12 w-12 mx-auto mb-4 text-gray-400" />
-                      <p className="font-semibold">Calendar requires JavaScript</p>
-                      <p className="text-sm">Please enable JavaScript to view our events calendar</p>
-                    </div>
-                  </div>
-                </noscript>
-              </div>
-            </div>
-              
-            {/* Schedule Information */}
-            <div className="m-6 bg-gradient-to-r from-blue-700 to-blue-800 rounded-lg p-6 text-white">
-              <h4 className="text-2xl font-bold mb-4 flex items-center justify-center">
-                <Radio className="h-6 w-6 text-red-400 animate-pulse mr-2" />
-                Horarios de Transmisión En Vivo
-              </h4>
-              <div className="grid md:grid-cols-2 gap-4 mb-6">
-                <div className="flex items-center justify-center space-x-3">
-                  <div className="w-3 h-3 bg-red-500 rounded-full animate-pulse"></div>
-                  <span className="text-xl font-semibold">Domingos @ 10:00 AM</span>
-                </div>
-                <div className="flex items-center justify-center space-x-3">
-                  <div className="w-3 h-3 bg-red-500 rounded-full animate-pulse"></div>
-                  <span className="text-xl font-semibold">Jueves @ 7:30 PM</span>
-                </div>
-              </div>
-              
-              {/* Live Stream Buttons */}
-              <div className="flex flex-col sm:flex-row gap-4 justify-center">
-                <a
-                  href="https://www.facebook.com/irenegraciaygloria"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="inline-flex items-center space-x-2 text-white px-8 py-4 rounded-lg font-bold text-lg transition-all duration-300 transform hover:scale-105 shadow-lg"
-                  style={{ 
-                    backgroundColor: '#1877F2',
-                    transition: 'background-color 0.3s ease'
-                  }}
-                  onMouseEnter={(e) => {
-                    e.currentTarget.style.backgroundColor = '#166FE5';
-                  }}
-                  onMouseLeave={(e) => {
-                    e.currentTarget.style.backgroundColor = '#1877F2';
-                  }}
-                >
-                  <Radio className="h-6 w-6 animate-pulse" />
-                  <span>Ver En Vivo en Facebook</span>
-                </a>
-                <a
-                  href="https://www.youtube.com/watch?v=Zb4fbOPN2pQ"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="inline-flex items-center space-x-2 bg-red-600 hover:bg-red-700 text-white px-8 py-4 rounded-lg font-bold text-lg transition-all duration-300 transform hover:scale-105 shadow-lg"
-                >
-                  <Radio className="h-6 w-6 animate-pulse" />
-                  <span>Ver En Vivo en YouTube</span>
-                </a>
-              </div>
-            </div>
-            
-            <div className="mx-6 mb-6 text-center">
-              <p className="text-gray-600 mb-4">
-                Cuando no estemos en vivo, visita nuestra página de Facebook
-              </p>
-              <a
-                href="https://www.facebook.com/irenegraciaygloria"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="inline-flex items-center space-x-2 text-white px-8 py-4 rounded-lg font-bold text-lg transition-all duration-300 transform hover:scale-105 shadow-lg"
-                style={{ 
-                  backgroundColor: '#1877F2',
-                  transition: 'background-color 0.3s ease'
-                }}
-                onMouseEnter={(e) => {
-                  e.currentTarget.style.backgroundColor = '#166FE5';
-                }}
-                onMouseLeave={(e) => {
-                  e.currentTarget.style.backgroundColor = '#1877F2';
-                }}
-              >
-                <ThumbsUp className="h-6 w-6" />
-                <span>Visita Nuestra Página de Facebook</span>
-              </a>
-            </div>
+        {/* ============ TITLE + ACTIONS ============ */}
+        <div className="icgg-live-meta">
+          {live ? (
+            <>
+              <span className="icgg-live-eyebrow"><span className="icgg-live-dot" />{T.liveNow}</span>
+              <h2>{live.title || (isSpanish ? 'Servicio en vivo' : 'Live service')}</h2>
+              <p className="icgg-live-by">{live.by || T.by}</p>
+            </>
+          ) : (
+            <>
+              <h2>{T.live}</h2>
+              <p className="icgg-live-by">{T.subtitle}</p>
+            </>
+          )}
+          <div className="icgg-live-actions">
+            <button onClick={doShare}><Share2 /> {shareLabel}</button>
+            <a className="icgg-live-pray" href="/conectate#oracion"><Heart /> {T.pray}</a>
           </div>
+          {playing && (
+            <a className="icgg-live-backup" href={`https://www.youtube.com/watch?v=${playing.id}`} target="_blank" rel="noopener noreferrer">
+              {T.backup}
+            </a>
+          )}
         </div>
 
-        {/* Schedule Information */}
-        <div className="grid md:grid-cols-2 gap-8">
-          <div className="bg-white rounded-xl shadow-lg p-8">
-            <div className="text-center">
-              <div className="bg-blue-700 w-16 h-16 rounded-full flex items-center justify-center mx-auto mb-4">
-                <Calendar className="h-8 w-8 text-white" />
-              </div>
-              <div className="space-y-3">
-                <div className="flex items-center justify-center space-x-2">
-                  <Clock className="h-5 w-5 text-blue-700" />
-                  <span className="text-lg font-semibold text-gray-800">10:00 AM</span>
-                </div>
-                <p className="text-gray-700">{t('live.mainService')}</p>
-                <div className="inline-flex items-center space-x-2 bg-red-100 text-red-800 px-3 py-1 rounded-full text-sm font-semibold">
-                  <Radio className="h-4 w-4" />
-                  <span>{t('live.liveLabel')}</span>
-                </div>
-              </div>
-            </div>
-          </div>
-
-          <div className="bg-white rounded-xl shadow-lg p-8">
-            <div className="text-center">
-              <div className="bg-amber-600 w-16 h-16 rounded-full flex items-center justify-center mx-auto mb-4">
-                <Calendar className="h-8 w-8 text-white" />
-              </div>
-              <div className="space-y-3">
-                <div className="flex items-center justify-center space-x-2">
-                  <Clock className="h-5 w-5 text-amber-600" />
-                  <span className="text-lg font-semibold text-gray-800">7:30 PM</span>
-                </div>
-                <p className="text-gray-700">{t('live.bibleStudy')}</p>
-                <p className="text-gray-700">{t('live.prayerPraise')}</p>
-                <div className="inline-flex items-center space-x-2 bg-red-100 text-red-800 px-3 py-1 rounded-full text-sm font-semibold">
-                  <Radio className="h-4 w-4" />
-                  <span>{t('live.liveLabel')}</span>
-                </div>
-              </div>
-            </div>
-          </div>
-        </div>
-
-        <div className="mt-12 bg-gradient-to-r from-blue-700 to-blue-800 rounded-xl p-8 text-white text-center">
-          <h3 className="text-3xl font-bold mb-4 text-white">{t('live.cantAttend')}</h3>
-          <p className="text-xl mb-6 text-blue-100">
-            {t('live.cantAttendDesc')}
-          </p>
-          <p className="text-blue-200 mb-4">
-            {t('live.scheduleInfo')}
-          </p>
-          <p className="text-blue-200">
-            Experimenta la adoración y la enseñanza desde la comodidad de tu hogar. Pero no dejes de congregarte, es muy importante que te congregues. (Heb. 10:25)
-          </p>
+        {/* ============ SCHEDULE ============ */}
+        <div className="icgg-live-sched">
+          <h3>{T.schedule}</h3>
+          <ul>
+            {SCHEDULE.map((s) => {
+              const on = s === nx.svc;
+              const isLiveRow = on && !!live;
+              return (
+                <li key={s.day} className={`${on ? 'on' : ''} ${isLiveRow ? 'is-live' : ''}`}>
+                  <span>{isSpanish ? s.es : s.en} <span className="icgg-sm-t">· {s.t}</span></span>
+                  <span className={`icgg-sm-tag ${isLiveRow ? 'lv' : ''}`}>
+                    {on ? (isLiveRow ? T.tagLive : T.tagNext) : ''}
+                  </span>
+                </li>
+              );
+            })}
+          </ul>
         </div>
       </div>
     </section>
