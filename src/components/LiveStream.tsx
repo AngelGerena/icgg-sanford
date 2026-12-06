@@ -132,21 +132,10 @@ const LiveStream = () => {
               <span className="icgg-live-cta">{T.watch}</span>
             </button>
           ) : (
-            /* OFF-AIR: clean countdown over a still backdrop.
+            /* OFF-AIR: clean countdown over a solid ICGG brand backdrop.
                The last service plays only when the visitor taps "Mientras tanto". */
             <div className="icgg-live-cover icgg-live-off">
-              {last ? (
-                <img
-                  className="icgg-live-bg"
-                  src={`https://i.ytimg.com/vi/${last.id}/maxresdefault.jpg`}
-                  alt=""
-                  aria-hidden="true"
-                  onError={(e) => { (e.target as HTMLImageElement).src = `https://i.ytimg.com/vi/${last.id}/hqdefault.jpg`; }}
-                />
-              ) : (
-                <div className="icgg-live-bg icgg-live-bg-fallback" />
-              )}
-              <span className="icgg-live-shade icgg-heavy" />
+              <div className="icgg-live-bg icgg-live-bg-fallback" />
               <div className="icgg-off-in">
                 <p className="icgg-off-kicker">{T.startsIn}</p>
                 <div className="icgg-cd">

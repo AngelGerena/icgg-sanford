@@ -1500,9 +1500,10 @@ section {
 .icgg-live-bigplay{position:absolute;inset:0;margin:auto;width:70px;height:70px;border-radius:50%;background:rgba(255,255,255,.95);display:flex;align-items:center;justify-content:center;z-index:2;box-shadow:0 10px 34px rgba(0,0,0,.45)}
 .icgg-live-bigplay svg{width:30px;height:30px;color:var(--icgg-navy);margin-left:4px}
 .icgg-live-cta{position:absolute;left:0;right:0;bottom:16px;text-align:center;color:#fff;font-weight:700;font-size:14px;z-index:2;text-shadow:0 2px 12px rgba(0,0,0,.6)}
-/* off-air still backdrop (last service thumbnail, not playing) */
-.icgg-live-bg{position:absolute;inset:0;width:100%;height:100%;border:0;object-fit:cover;pointer-events:none;transform:scale(1.03)}
-.icgg-live-bg-fallback{background:linear-gradient(140deg,var(--icgg-navy),var(--icgg-navy-deep))}
+/* off-air solid brand backdrop (no service photo) */
+.icgg-live-bg{position:absolute;inset:0;width:100%;height:100%;border:0;pointer-events:none}
+.icgg-live-bg-fallback{background:radial-gradient(130% 100% at 50% 0%,#1b3160 0%,var(--icgg-navy) 45%,var(--icgg-navy-deep) 100%)}
+.icgg-live-bg-fallback::after{content:"";position:absolute;inset:0;background:radial-gradient(60% 60% at 50% 42%,rgba(201,169,97,.14),transparent 70%)}
 .icgg-off-in{position:absolute;inset:0;z-index:2;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;color:#fff;padding:18px}
 .icgg-off-kicker{font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:#cdd6ec;margin-bottom:14px}
 .icgg-cd{display:flex;gap:10px;margin-bottom:8px;flex-wrap:wrap;justify-content:center}
@@ -1597,8 +1598,8 @@ section {
   /* head, queue and expander share the right column and flow top to bottom */
   .icgg-q-col{grid-area:queue;display:flex;flex-direction:column;min-width:0}
   .icgg-q-head{border-top:none;padding-top:0;margin-top:0}
-  /* queue scrolls beside the player on desktop */
-  .icgg-queue{max-height:560px;overflow-y:auto;padding-right:4px;margin-top:14px}
+  /* queue flows with its content (10 rows, then "Ver más") instead of a cramped scroll box */
+  .icgg-queue{padding-right:4px;margin-top:14px}
 }
 
 /* Predicaciones: "live now" bar */
