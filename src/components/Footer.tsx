@@ -1,5 +1,5 @@
 import React from 'react';
-import { Facebook, Youtube, Music } from 'lucide-react';
+import { Facebook, Youtube } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { useLanguage } from '../contexts/LanguageContext';
 
@@ -60,9 +60,6 @@ const Footer = () => {
               </a>
               <a href="https://www.youtube.com/@iglesiacristianagraciayglo1051" target="_blank" rel="noopener noreferrer" aria-label="YouTube">
                 <Youtube />
-              </a>
-              <a href="https://adorahub.bolt.host" target="_blank" rel="noopener noreferrer" aria-label="Adora Hub" title="Adora Hub">
-                <Music />
               </a>
             </div>
           </div>
