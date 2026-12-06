@@ -1,139 +1,76 @@
 import React from 'react';
-import { Facebook, Instagram, Youtube, Mail, Phone, MapPin, Cross, Music } from 'lucide-react';
+import { Facebook, Youtube, Music } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { useLanguage } from '../contexts/LanguageContext';
 
+const MAPS = 'https://www.google.com/maps/dir/?api=1&destination=2560+S.+Elm+Ave,+Sanford,+FL+32773';
+
+/* Bienvenida footer: a closing invitation, then a slim navy bar with links. */
 const Footer = () => {
-  const { t } = useLanguage();
+  const { t, isSpanish } = useLanguage();
+  const year = new Date().getFullYear();
+
+  const links = [
+    { to: '/nosotros', label: isSpanish ? 'Nosotros' : 'About Us' },
+    { to: '/predicaciones', label: isSpanish ? 'Predicaciones' : 'Sermons' },
+    { to: '/ministerios', label: t('nav.ministries') },
+    { to: '/eventos', label: t('nav.events') },
+    { to: '/conectate', label: isSpanish ? 'Conéctate' : 'Connect' },
+    { to: '/dar', label: t('nav.giving') },
+  ];
 
   return (
-    <footer className="bg-gray-900 text-white py-16" style={{backgroundColor: '#111827', color: '#ffffff'}}>
-      <div className="container mx-auto px-4">
-        <div className="grid md:grid-cols-4 gap-8 mb-12">
-          {/* Church Info */}
-          <div className="md:col-span-2">
-            <div className="flex items-center space-x-3 mb-6">
-              <img 
-                src="/icgg-footer-logo.png"
-                alt="I.C.G.G. Logo"
-                className="w-20 h-20 object-contain"
-              />
-              <div>
-                <h3 className="text-2xl font-bold">I.C.G.G.</h3>
-                <p className="text-gray-300">Iglesia Cristiana Gracia y Gloria</p>
-              </div>
-            </div>
-            <p className="text-gray-300 leading-relaxed mb-6">
-              {t('footer.description')}
+    <footer className="sx-foot">
+      <div className="sx-foot-top">
+        <div className="sx-wrap sx-foot-grid">
+          <div>
+            <h2 className="sx-h2">{isSpanish ? 'Te esperamos el domingo' : 'We hope to see you Sunday'}</h2>
+            <p className="sx-lead">
+              {isSpanish
+                ? 'Servicio principal a las 10:00 AM. Jueves y viernes a las 7:30 PM.'
+                : 'Main service at 10:00 AM. Thursday and Friday at 7:30 PM.'}
             </p>
-            <div className="flex space-x-4">
-              <a href="#" className="bg-blue-600 hover:bg-blue-700 p-3 rounded-full transition-colors">
-                <Facebook className="h-5 w-5" />
-              </a>
-              <a href="#" className="bg-pink-600 hover:bg-pink-700 p-3 rounded-full transition-colors">
-                <Instagram className="h-5 w-5" />
-              </a>
-              <a href="#" className="bg-red-600 hover:bg-red-700 p-3 rounded-full transition-colors">
-                <Youtube className="h-5 w-5" />
-              </a>
-            </div>
           </div>
-
-          {/* Quick Links */}
-          <div>
-            <h4 className="text-xl font-bold mb-6">{t('footer.quickLinks')}</h4>
-            <ul className="space-y-3">
-              <li>
-                <Link to="/nosotros" className="text-gray-300 hover:text-white transition-colors">
-                  {t('nav.about')}
-                </Link>
-              </li>
-              <li>
-                <Link to="/conectate" className="text-gray-300 hover:text-white transition-colors">
-                  Oración
-                </Link>
-              </li>
-              <li>
-                <Link to="/en-vivo" className="text-gray-300 hover:text-white transition-colors">
-                  {t('nav.live')}
-                </Link>
-              </li>
-              <li>
-                <Link to="/en-vivo" className="text-gray-300 hover:text-white transition-colors">
-                  {t('nav.services')}
-                </Link>
-              </li>
-              <li>
-                <Link to="/ministerios" className="text-gray-300 hover:text-white transition-colors">
-                  {t('nav.ministries')}
-                </Link>
-              </li>
-              <li>
-                <Link to="/conectate" className="text-gray-300 hover:text-white transition-colors">
-                  {t('nav.events')}
-                </Link>
-              </li>
-              <li>
-                <Link to="/conectate" className="text-gray-300 hover:text-white transition-colors">
-                  {t('nav.contact')}
-                </Link>
-              </li>
-              <li>
-                <Link to="/dar" className="text-gray-300 hover:text-white transition-colors">
-                  {t('nav.giving')}
-                </Link>
-              </li>
-            </ul>
-          </div>
-
-          {/* Contact Info */}
-          <div>
-            <h4 className="text-xl font-bold mb-6">{t('footer.contact')}</h4>
-            <div className="space-y-4">
-              <div className="flex items-start space-x-3">
-                <MapPin className="h-5 w-5 text-blue-400 mt-1" />
-                <div>
-                  <p className="text-gray-300">2560 S. Elm Ave.</p>
-                  <p className="text-gray-300">Sanford, FL 32773</p>
-                </div>
-              </div>
-              <div className="flex items-center space-x-3">
-                <Mail className="h-5 w-5 text-amber-400" />
-                <p className="text-gray-300">info@icgg.us</p>
-              </div>
-            </div>
-
-            <div className="mt-8">
-              <h5 className="font-semibold mb-4 text-gray-200">{t('footer.serviceHours')}</h5>
-              <div className="space-y-2 text-sm text-gray-300">
-                <p><span className="font-medium">{t('footer.sunday')}</span> 10:00 AM - 12:00 PM</p>
-                <p><span className="font-medium">{t('footer.thursday')}</span> 7:30 PM - 9:00 PM</p>
-                <p><span className="font-medium">{t('footer.friday')}</span> 7:30 PM - 9:00 PM</p>
-              </div>
-            </div>
+          <div className="sx-foot-acts">
+            <a className="sx-btn sx-btn-navy" href={MAPS} target="_blank" rel="noopener noreferrer">
+              {isSpanish ? 'Cómo llegar' : 'Get directions'}
+            </a>
+            <Link className="sx-btn sx-btn-line" to="/en-vivo">
+              {isSpanish ? 'Ver en vivo' : 'Watch live'}
+            </Link>
           </div>
         </div>
+      </div>
 
-        {/* Bottom Bar */}
-        <div className="border-t border-gray-700 pt-8 mt-12">
-          <div className="flex flex-col md:flex-row md:justify-between md:items-center">
-            <p className="text-gray-400 text-center mb-4">
-              {t('footer.copyright')}
-            </p>
-            <div className="flex justify-center md:justify-end space-x-6 mb-4 md:mb-0">
-              <a 
-                href="https://adorahub.bolt.host" 
-                target="_blank" 
-                rel="noopener noreferrer" 
-                className="text-gray-400 hover:text-white transition-colors"
-                title="Adora Hub"
-              >
-                <Music className="h-5 w-5" />
+      <div className="sx-foot-bot">
+        <div className="sx-wrap">
+          <div className="sx-foot-row">
+            <Link className="sx-foot-brand" to="/">
+              <img src="/icgg-footer-logo.png" alt="" />
+              <b>I.C.G.G.</b>
+            </Link>
+            <nav className="sx-foot-nav" aria-label={isSpanish ? 'Enlaces del pie de página' : 'Footer links'}>
+              {links.map((l) => (
+                <Link key={l.to} to={l.to}>{l.label}</Link>
+              ))}
+            </nav>
+            <div className="sx-soc">
+              <a href="https://www.facebook.com/irenegraciaygloria" target="_blank" rel="noopener noreferrer" aria-label="Facebook">
+                <Facebook />
+              </a>
+              <a href="https://www.youtube.com/@iglesiacristianagraciayglo1051" target="_blank" rel="noopener noreferrer" aria-label="YouTube">
+                <Youtube />
+              </a>
+              <a href="https://adorahub.bolt.host" target="_blank" rel="noopener noreferrer" aria-label="Adora Hub" title="Adora Hub">
+                <Music />
               </a>
             </div>
-            <p className="text-gray-500 text-sm text-center md:absolute md:left-1/2 md:transform md:-translate-x-1/2 md:mt-8">
-              {t('footer.designedBy')}
-            </p>
+          </div>
+          <div className="sx-foot-meta">
+            <a href={MAPS} target="_blank" rel="noopener noreferrer">2560 S. Elm Ave., Sanford, FL 32773</a>
+            <a href="mailto:info@icgg.us">info@icgg.us</a>
+            <span className="sx-cr">© {year} I.C.G.G. Iglesia Cristiana Gracia y Gloria</span>
+            <a href="https://finessemedia.pro" target="_blank" rel="noopener noreferrer">Crafted by Finesse Media</a>
           </div>
         </div>
       </div>
